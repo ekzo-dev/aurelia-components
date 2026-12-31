@@ -16,6 +16,7 @@ export * from './navbar';
 export * from './offcanvas';
 export * from './pagination';
 export * from './placeholder';
+export * from './popover';
 export * from './progress';
 export * from './scrollspy';
 export * from './spinner';

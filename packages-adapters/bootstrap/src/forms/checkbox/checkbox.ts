@@ -1,13 +1,11 @@
 import template from './checkbox.html';
 
-import './checkbox.scss';
-import '../../components/button/button.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, BindingMode, customElement } from 'aurelia';
 
 import { type ButtonVariant } from '../../components';
 import { Size } from '../../types';
+import { buttonClasses } from '../../variants';
 import { BaseField } from '../base-field';
 
 @customElement({
@@ -15,6 +13,10 @@ import { BaseField } from '../base-field';
   template,
 })
 export class BsCheckbox extends BaseField {
+  get buttonStyle(): string {
+    return buttonClasses(this.buttonVariant).join(' ');
+  }
+
   @bindable({ mode: BindingMode.twoWay })
   checked!: boolean | unknown[];
 
@@ -53,10 +55,9 @@ export class BsCheckbox extends BaseField {
 
   get classes(): string {
     return [
-      this.mode === 'button' ? '' : 'form-check',
-      this.mode === 'switch' ? 'form-switch' : '',
-      this.inline ? 'form-check-inline' : '',
-      this.reverse ? 'form-check-reverse' : '',
+      this.mode === 'button' ? '' : 'form-field',
+      this.inline ? 'd-inline-flex' : '',
+      this.reverse ? 'flex-row-reverse' : '',
     ]
       .filter(Boolean)
       .join(' ');

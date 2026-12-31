@@ -1,7 +1,5 @@
 import template from './textarea.html';
 
-import './textarea.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, BindingMode, customElement } from 'aurelia';
 
@@ -24,7 +22,7 @@ export class BsTextarea extends BaseField {
 
   @bindable()
   get placeholder(): string | undefined {
-    // https://getbootstrap.com/docs/5.3/forms/floating-labels/#example
+    // https://getbootstrap.com/docs/6.0/forms/floating-labels/#example
     return !this._placeholder && this.floatingLabel ? ' ' : this._placeholder;
   }
   set placeholder(value: string) {

@@ -1,21 +1,20 @@
-import '../../transitions.scss';
-import './popover.scss';
+import type { TooltipConfig } from 'bootstrap/js/dist/tooltip.js';
 
 import { bindable, customAttribute } from 'aurelia';
-import { Popover, type Tooltip } from 'bootstrap';
+import Popover from 'bootstrap/js/dist/popover.js';
 
 import { BsTooltip, TooltipTrigger } from '../tooltip';
 
 @customAttribute('bs-popover')
-export class BsPopover extends BsTooltip implements Popover.Options {
+export class BsPopover extends BsTooltip {
   @bindable()
   content: string | Element | ((this: HTMLElement) => string | Element) = '';
 
   @bindable()
-  offset: Tooltip.Offset | string | Tooltip.OffsetFunction = [0, 8];
+  offset: TooltipConfig['offset'] = [0, 8];
 
   @bindable()
-  placement: Tooltip.PopoverPlacement | (() => Tooltip.PopoverPlacement) = 'right';
+  placement: TooltipConfig['placement'] = 'right';
 
   @bindable()
   template: string = `<div class="popover" role="tooltip">
@@ -23,10 +22,6 @@ export class BsPopover extends BsTooltip implements Popover.Options {
     <h3 class="popover-header"></h3>
     <div class="popover-body"></div>
   </div>`;
-
-  @bindable()
-  // @ts-ignore
-  popperConfig: Partial<Popover.Options> | Tooltip.PopperConfigFunction | null = null;
 
   @bindable()
   trigger: TooltipTrigger = 'click';
@@ -48,6 +43,6 @@ export class BsPopover extends BsTooltip implements Popover.Options {
   }
 
   protected createTooltip() {
-    this.tooltip = new Popover(this.element, this.getOptions() as Popover.Options);
+    this.tooltip = new Popover(this.element, this.getOptions());
   }
 }

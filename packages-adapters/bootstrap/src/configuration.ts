@@ -3,7 +3,7 @@ import { DI, IContainer, Registration } from 'aurelia';
 export interface IBootstrapOptions {
   /**
    * Use form floating labels
-   * https://getbootstrap.com/docs/5.3/forms/floating-labels/
+   * https://getbootstrap.com/docs/6.0/forms/floating-labels/
    */
   floatingLabels: boolean;
   /**

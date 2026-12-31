@@ -1,9 +1,10 @@
-<template class="carousel slide ${fade ? 'carousel-fade' : ''} ${dark ? 'carousel-dark' : ''">
+<template class="carousel ${fade ? 'carousel-fade' : ''}" data-bs-theme.bind="dark ? 'dark' : null & attr">
   <div class="carousel-indicators" if.bind="indicators">
     <button
       type="button"
       repeat.for="item of items"
-      click.trigger="() => to($index)"
+      click.trigger="to($index)"
+      aria-label="Slide ${$index + 1}"
       class="${activeSlide === $index ? 'active': ''}"
       data-bs-target
     ></button>
@@ -11,14 +12,14 @@
   <div class="carousel-inner">
     <au-slot></au-slot>
   </div>
-  <template if.bind="controls">
-    <button class="carousel-control-prev" type="button" click.trigger="() => prev()">
-      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+  <div if.bind="controls" class="d-flex justify-content-center gap-2 mt-2">
+    <button class="btn-outline btn-icon" type="button" click.trigger="prev()">
+      <span class="carousel-icon-prev" aria-hidden="true"></span>
       <span class="visually-hidden">Previous</span>
     </button>
-    <button class="carousel-control-next" type="button" click.trigger="() => next()">
-      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <button class="btn-outline btn-icon" type="button" click.trigger="next()">
+      <span class="carousel-icon-next" aria-hidden="true"></span>
       <span class="visually-hidden">Next</span>
     </button>
-  </template>
+  </div>
 </template>

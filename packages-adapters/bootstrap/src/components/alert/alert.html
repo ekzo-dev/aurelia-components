@@ -1,11 +1,4 @@
-<template class="alert alert-${variant} ${dismissible ? 'alert-dismissible fade show' : ''}" role="alert">
+<template class="alert ${theme(variant)}" role="alert">
   <au-slot></au-slot>
-  <button
-    if.bind="dismissible"
-    bs-close-button
-    click.trigger="close()"
-    type="button"
-    aria-label="Close"
-    disabled.bind="disabled"
-  ></button>
+  <button if.bind="dismissible" bs-close-button click.trigger="close()" type="button" aria-label="Close"></button>
 </template>

@@ -1,4 +1,4 @@
-<template class="toast ${animation ? 'fade' : ''} ${variant ? 'text-bg-' + variant : ''}">
+<template class="toast ${animation ? '' : 'toast-instant'} ${variant ? theme(variant) : ''}">
   <div class="toast-header">
     <au-slot name="header">
       <div style="margin-right: auto">${header}</div>

@@ -1,7 +1,5 @@
 import template from './icon.html';
 
-import './icon.scss';
-
 import { bindable, customElement, resolve } from 'aurelia';
 import iconsUrl from 'bootstrap-icons/bootstrap-icons.svg';
 
@@ -28,7 +26,7 @@ export class BsIcon {
   }
 
   #setIcon(): void {
-    const url = this._options.iconsSpritePath ?? (iconsUrl as string);
+    const url = this._options.iconsSpritePath ?? iconsUrl;
 
     // to support simple binding to SVG attributes from template one needs to include Aurelia SVGAnalyzer
     // we use a simpler approach with custom setAttribute()

@@ -1,6 +1,6 @@
 <template class="progress">
   <div
-    class="progress-bar ${background ? `bg-${background}` : ''} ${striped ? 'progress-bar-striped' : ''} ${animated ? 'progress-bar-animated' : ''}"
+    class="progress-bar ${barClass} ${striped ? 'progress-bar-striped' : ''} ${animated ? 'progress-bar-animated' : ''}"
     role="progressbar"
     style="width: ${value}%"
     aria-valuenow="${value}"
