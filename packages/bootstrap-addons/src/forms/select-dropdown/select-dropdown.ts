@@ -203,39 +203,15 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
   get selectedOption(): ISelectOption | undefined {
     if (this.multiple) return;
 
-    const { value, emptyValue, matcher } = this;
-    let { options } = this;
-    let emptyOption: ISelectOption;
-
-    if (options instanceof Object && options.constructor === Object) {
-      options = Object.entries(options);
-    }
-
-    // @ts-ignore
-    const isEntries = Array.isArray(options[0]);
-    let option = (options as Array<ISelectOption | readonly [unknown, string]>).find((option) => {
-      // @ts-ignore
-      const optionValue: unknown = isEntries ? option[0] : (option as ISelectOption).value;
-
-      if (optionValue == emptyValue) {
-        emptyOption = {
-          value: optionValue,
-          // @ts-ignore
-          text: isEntries ? (option[1] as string) : (option as ISelectOption).text,
-        } as ISelectOption;
-      }
-
-      return matcher ? matcher(value, optionValue) : value === optionValue;
-    });
-
-    option =
-      // @ts-ignore
-      isEntries && option !== undefined ? { value: option[0], text: option[1] as string } : (option as ISelectOption);
+    const { value, emptyValue, matcher, options } = this;
+    // Keep grouped options in their original order. Only entries and records need normalization.
+    const choices =
+      Array.isArray(options) && !Array.isArray(options[0]) ? (options as ISelectOption[]) : this.ungroupedOptions;
+    const option = choices.find((item) => (matcher ? matcher(value, item.value) : value === item.value));
+    const emptyOption = choices.find((item) => item.value === emptyValue);
 
     if (option?.value !== value) this._queueValueUpdate(option);
 
-    // update empty option next tick
-    // TODO: investigate if next tick is still needed
     this._queueSelectionUpdate(() => (this.emptyOption = emptyOption));
 
     return option;
