@@ -19,6 +19,8 @@ import { bindable, customElement, ICustomElementViewModel, queueTask } from 'aur
 
 import { Filter } from './filter';
 
+const selectionInputs = new Set<PropertyKey>(['value', 'options', 'matcher', 'multiple', 'emptyValue']);
+
 @customElement({
   name: 'bs-select-dropdown',
   template,
@@ -39,10 +41,20 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
 
   readonly menu!: BsDropdownMenu;
 
+  private _selectionRevision = 0;
+  private _selectionActive = false;
+
   binding() {
+    this._selectionActive = true;
+
     if (this.multiple && !Array.isArray(this.value)) {
       this.value = [];
     }
+  }
+
+  unbinding() {
+    this._selectionActive = false;
+    this._selectionRevision++;
   }
 
   attached() {
@@ -56,6 +68,8 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
   }
 
   propertyChanged(key: PropertyKey, newValue: unknown, oldValue?: unknown) {
+    if (selectionInputs.has(key)) this._selectionRevision++;
+
     // an open menu has to be closed before the control takes the disabled attribute: Bootstrap
     // closes menus from a document click listener that skips disabled toggles, and its own hide()
     // is a no-op on one, so a menu left open at that point stays open for good
@@ -154,9 +168,20 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
 
     if (!shouldUpdate()) return;
 
-    queueTask(() => {
+    this._queueSelectionUpdate(() => {
       // The binding can opt in after a reset has been queued.
       if (shouldUpdate()) this.value = foundValue;
+    });
+  }
+
+  private _queueSelectionUpdate(update: () => void): void {
+    if (!this._selectionActive) return;
+
+    // The value can change and return to the same key before this task runs.
+    const revision = this._selectionRevision;
+
+    queueTask(() => {
+      if (revision === this._selectionRevision) update();
     });
   }
 
@@ -211,7 +236,7 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
 
     // update empty option next tick
     // TODO: investigate if next tick is still needed
-    queueTask(() => (this.emptyOption = emptyOption));
+    this._queueSelectionUpdate(() => (this.emptyOption = emptyOption));
 
     return option;
   }
