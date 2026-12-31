@@ -1,6 +1,7 @@
 import { tasksSettled } from '@aurelia/runtime';
+import { BootstrapConfiguration } from '@ekzo-dev/bootstrap';
+
 import { createFixture } from '@aurelia/testing';
-import { BootstrapConfiguration, ISelectOption } from '@ekzo-dev/bootstrap';
 
 import { BsSelectDropdown } from '../src/forms/select-dropdown';
 
@@ -13,7 +14,11 @@ class Host {
 
   disabled: boolean = false;
 
-  options: ISelectOption[] = [
+  multiple: boolean = false;
+
+  matcher?: BsSelectDropdown['matcher'];
+
+  options: BsSelectDropdown['options'] = [
     { value: 'a', text: 'Alpha' },
     { value: 'b', text: 'Bravo' },
     { value: 'c', text: 'Charlie' },
@@ -31,12 +36,15 @@ const fixtures: StoppableFixture[] = [];
 
 async function mountSelect(configure?: (host: Host) => void) {
   const host = new Host();
+
   configure?.(host);
 
   const fixture = createFixture(
     `<bs-select-dropdown
       value.bind="value"
       options.bind="options"
+      multiple.bind="multiple"
+      matcher.bind="matcher"
       disabled.bind="disabled"
       change.trigger="onChange()"
     ></bs-select-dropdown>`,
@@ -81,7 +89,57 @@ describe('bs-select-dropdown', () => {
     const fixture = await mountSelect();
 
     expect(control(fixture.appHost).value).toBe('Bravo');
-    expect(items(fixture.appHost).map((item) => item.textContent!.trim())).toStrictEqual(['Alpha', 'Bravo', 'Charlie']);
+    expect(items(fixture.appHost).map((item) => item.textContent.trim())).toStrictEqual(['Alpha', 'Bravo', 'Charlie']);
+  });
+
+  it('uses the matcher for multi-select labels in selection order', async () => {
+    const fixture = await mountSelect((host) => {
+      host.multiple = true;
+      host.options = [
+        { value: { id: 1 }, text: 'Alpha' },
+        { value: { id: 2 }, text: 'Bravo', group: 'Other' },
+      ];
+      host.value = [{ id: 2 }, { id: 1 }];
+      host.matcher = (a, b) => (a as { id: number }).id === (b as { id: number }).id;
+    });
+
+    expect(control(fixture.appHost).value).toBe('Bravo, Alpha');
+    expect(fixture.appHost.querySelectorAll('input:checked')).toHaveLength(2);
+  });
+
+  it('skips missing labels without dropping selections or coercing keys', async () => {
+    const fixture = await mountSelect((host) => {
+      host.multiple = true;
+      host.options = [
+        { value: '1', text: 'String' },
+        { value: 2, text: 'Two' },
+      ];
+      host.value = [1, 2];
+    });
+
+    expect(control(fixture.appHost).value).toBe('Two');
+    expect(fixture.component.value).toStrictEqual([1, 2]);
+
+    fixture.component.options = [
+      [1, 'One'],
+      [2, 'Two'],
+    ];
+    await tasksSettled();
+
+    expect(control(fixture.appHost).value).toBe('One, Two');
+    expect(fixture.component.changes).toStrictEqual([]);
+  });
+
+  it('passes the selected value before the option key to the matcher', async () => {
+    const fixture = await mountSelect((host) => {
+      host.multiple = true;
+      host.options = { a: 'Alpha', b: 'Bravo' };
+      host.value = [{ code: 'b' }];
+      host.matcher = (selected, key) => (selected as { code: string }).code === key;
+    });
+
+    expect(control(fixture.appHost).value).toBe('Bravo');
+    expect(fixture.appHost.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1].checked).toBe(true);
   });
 
   it('marks the option of the bound value as active', async () => {
@@ -92,6 +150,7 @@ describe('bs-select-dropdown', () => {
 
   it('picks an option, reports the change and closes the menu', async () => {
     const fixture = await mountSelect();
+
     await open(fixture.appHost);
 
     items(fixture.appHost)[2].click();
@@ -114,6 +173,7 @@ describe('bs-select-dropdown', () => {
 
   it('closes an open menu when the control is disabled', async () => {
     const fixture = await mountSelect();
+
     await open(fixture.appHost);
 
     fixture.component.disabled = true;
@@ -128,10 +188,12 @@ describe('bs-select-dropdown', () => {
 
   it('closes the menu when the pick itself disables the control', async () => {
     const fixture = await mountSelect();
+
     fixture.component.onChange = () => {
       fixture.component.changes.push(fixture.component.value);
       fixture.component.disabled = true;
     };
+
     await open(fixture.appHost);
 
     items(fixture.appHost)[0].click();
