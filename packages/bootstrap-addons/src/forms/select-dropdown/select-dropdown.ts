@@ -15,7 +15,7 @@ import {
   ISelectOption,
 } from '@ekzo-dev/bootstrap';
 import { coerceBoolean } from '@ekzo-dev/toolkit';
-import { bindable, customElement, ICustomElementViewModel, queueTask } from 'aurelia';
+import { bindable, customElement, ICustomElementViewModel, queueTask, watch } from 'aurelia';
 
 import { Filter } from './filter';
 
@@ -160,6 +160,12 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
 
   clear() {
     this.selectOption(this.multiple ? { value: [], text: '' } : this.emptyOption);
+  }
+
+  @watch('valueText')
+  private _valueTextChanged(value: unknown, previous: unknown): void {
+    // The input validates the caption, which can change after the selected key.
+    super.propertyChanged('value', value, previous);
   }
 
   private _queueValueUpdate(option?: ISelectOption): void {

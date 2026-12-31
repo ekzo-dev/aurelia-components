@@ -37,6 +37,7 @@ class Host {
   };
 }
 
+const invalidFeedback = '.invalid-feedback';
 const fixtures: StoppableFixture[] = [];
 
 async function mountSelect(configure?: (host: Host) => void) {
@@ -178,6 +179,54 @@ describe('bs-select-dropdown', () => {
     await tasksSettled();
     expect(component.value).toBeUndefined();
     expect(control(appHost).value).toBe('Other / Unassigned');
+  });
+
+  it('tracks required feedback when the caption changes after a pick or Clear', async () => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.value = null;
+      host.options = [
+        { value: null, text: 'Choose' },
+        { value: 'a', text: 'Alpha' },
+      ];
+    });
+    const { dropdown } = component;
+
+    dropdown.required = true;
+    await tasksSettled();
+    expect(dropdown.control.validity.valueMissing).toBe(true);
+
+    await open(appHost);
+    items(appHost)[0].click();
+    await tasksSettled();
+    expect(dropdown.control.validity.valid).toBe(true);
+    expect(appHost.querySelector(invalidFeedback)).toBeNull();
+    expect(dropdown.control.hasAttribute('aria-describedby')).toBe(false);
+
+    dropdown.clear();
+    await tasksSettled();
+    expect(dropdown.control.validity.valueMissing).toBe(true);
+    expect(appHost.querySelector(invalidFeedback)?.textContent).toBe(dropdown.control.validationMessage);
+    expect(dropdown.control.getAttribute('aria-describedby')).toBe(appHost.querySelector(invalidFeedback)?.id);
+  });
+
+  it('refreshes required feedback when options arrive without a value change', async () => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.value = 0;
+      host.preserveMissingSelection = true;
+      host.options = [];
+    });
+
+    component.dropdown.required = true;
+    await tasksSettled();
+    expect(control(appHost).validity.valueMissing).toBe(true);
+    expect(appHost.querySelector(invalidFeedback)?.textContent).toBe(control(appHost).validationMessage);
+
+    component.options = [{ value: 0, text: 'Zero' }];
+    await tasksSettled();
+    expect(component.value).toBe(0);
+    expect(control(appHost).value).toBe('Zero');
+    expect(appHost.querySelector(invalidFeedback)).toBeNull();
+    expect(component.changes).toStrictEqual([]);
   });
 
   it('clears an unmatched single value by default', async () => {

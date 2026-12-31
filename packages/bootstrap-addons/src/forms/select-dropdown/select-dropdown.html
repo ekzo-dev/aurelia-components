@@ -87,6 +87,6 @@
     </template>
   </bs-dropdown-menu>
   <label for.one-time="id" if.bind="label && floatingLabel"><span>${label}</span></label>
-  <div class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>
+  <div id.one-time="id + '-error'" class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>
   <div class="valid-feedback" if.bind="validFeedback">${validFeedback}</div>
 </template>

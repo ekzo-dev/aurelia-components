@@ -5,6 +5,6 @@
   <datalist if.bind="datalist" id.one-time="datalistId">
     <option repeat.for="val of datalist" value.one-time="val"></option>
   </datalist>
-  <div class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>
+  <div id.one-time="id + '-error'" class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>
   <div class="valid-feedback" if.bind="validFeedback">${validFeedback}</div>
 </template>
