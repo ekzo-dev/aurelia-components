@@ -1,7 +1,5 @@
 import template from './radio-group.html';
 
-import './radio.scss';
-
 import { coerceBoolean, Iterable } from '@ekzo-dev/toolkit';
 import { bindable, BindingMode, customElement } from 'aurelia';
 

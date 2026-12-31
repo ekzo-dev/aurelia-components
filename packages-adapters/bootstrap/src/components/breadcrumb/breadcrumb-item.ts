@@ -1,7 +1,5 @@
 import template from './breadcrumb-item.html';
 
-import './breadcrumb.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel } from 'aurelia';
 

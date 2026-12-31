@@ -1,5 +1,3 @@
-import './common.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, ICustomElementViewModel, queueTask, resolve } from 'aurelia';
 

@@ -1,7 +1,5 @@
 import template from './breadcrumb.html';
 
-import './breadcrumb.scss';
-
 import { bindable, customElement, ICustomElementViewModel } from 'aurelia';
 
 @customElement({

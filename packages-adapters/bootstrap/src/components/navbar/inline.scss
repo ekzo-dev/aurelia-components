@@ -1,0 +1,55 @@
+@use 'layout/breakpoints' as bs;
+
+// The projected region stays inline, not a drawer. Match the navbar's own
+// container thresholds without changing Collapse's compact .show state.
+// Collapse is unlayered in Bootstrap 6, so keep this override local to the
+// direct panel of this custom element rather than changing .collapse.
+bs-navbar > .container-fluid {
+  // Navbar lists can use navbar-nav without .nav, which normally
+  // supplies alignment for link contents (including a menu caret).
+  .navbar-nav {
+    --bs-nav-link-align: center;
+  }
+
+  .au-navbar-scroll {
+    max-block-size: var(--bs-scroll-height, 75vh);
+    overflow-y: auto;
+  }
+
+  > bs-navbar-toggler {
+    display: contents;
+  }
+
+  > .navbar-collapse {
+    flex-basis: 100%;
+    min-inline-size: 0;
+    max-block-size: calc(100dvh - var(--bs-navbar-min-height));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+// The zero breakpoint has an empty prefix: expand="always".
+@include bs.loop-breakpoints-up using ($breakpoint, $prefix) {
+  @include bs.container-breakpoint-up($breakpoint) {
+    bs-navbar.#{$prefix}navbar-expand > .container-fluid > .navbar-collapse {
+      display: flex;
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      block-size: auto;
+      max-block-size: none;
+      overflow: visible;
+      transition: none;
+
+      > .navbar-nav {
+        flex-wrap: wrap;
+      }
+
+      > .au-navbar-scroll {
+        max-block-size: none;
+        overflow: visible;
+      }
+    }
+  }
+}

@@ -1,5 +1,3 @@
-import './carousel.scss';
-
 import { customAttribute } from 'aurelia';
 
 import { BaseAttribute } from '../base-attribute';

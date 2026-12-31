@@ -1,5 +1,3 @@
-import './navbar.scss';
-
 import { customAttribute } from 'aurelia';
 
 import { BaseAttribute } from '../base-attribute';

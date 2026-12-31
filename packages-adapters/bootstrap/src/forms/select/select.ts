@@ -1,7 +1,5 @@
 import template from './select.html';
 
-import './select.scss';
-
 import { coerceBoolean, coerceNumber, Iterable } from '@ekzo-dev/toolkit';
 import { bindable, BindingMode, customElement } from 'aurelia';
 

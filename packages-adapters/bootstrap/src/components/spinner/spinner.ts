@@ -1,7 +1,5 @@
 import template from './spinner.html';
 
-import './spinner.scss';
-
 import { bindable, customElement } from 'aurelia';
 
 export type SpinnerType = 'border' | 'grow';
