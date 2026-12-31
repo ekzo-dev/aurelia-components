@@ -1,0 +1,13 @@
+<form submit.trigger="preview($event)" input.trigger="summary = ''">
+  <h1>Room booking</h1>
+  <bs-input label="Guest name" value.bind="guest" autocomplete="name" required></bs-input>
+  <bs-select-dropdown
+    label="Room"
+    options.bind="rooms"
+    value.bind="roomId"
+    empty-value.bind="undefined"
+    required
+  ></bs-select-dropdown>
+  <button type="submit" bs-button disabled.bind="!guest.trim()">Preview booking</button>
+  <output>${summary}</output>
+</form>

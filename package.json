@@ -18,6 +18,7 @@
     "lint:fix": "nx affected -t lint:js --fix --quiet && nx affected -t lint:css --fix --quiet && nx affected -t lint:html --write",
     "lint:fix:force": "nx run-many -t lint:js --fix --quiet --skip-nx-cache --all && nx run-many -t lint:css --fix --quiet --no-cache && nx run-many -t lint:html --write",
     "storybook": "storybook dev -p 6006",
+    "example:bootstrap": "node examples/bootstrap/setup.mjs",
     "build-storybook": "storybook build",
     "build": "nx run-many -t build",
     "test": "nx run-many -t test --passWithNoTests",

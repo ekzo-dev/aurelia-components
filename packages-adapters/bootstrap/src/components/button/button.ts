@@ -34,7 +34,8 @@ export class BsButton extends BaseAttribute {
   size?: Size;
 
   @bindable(coerceBoolean)
-  disabled?: boolean;
+  // Leave native disabled bindings alone unless the attribute supplies a value.
+  override disabled?: boolean = undefined;
 
   @bindable(coerceBoolean)
   active: boolean = false;
