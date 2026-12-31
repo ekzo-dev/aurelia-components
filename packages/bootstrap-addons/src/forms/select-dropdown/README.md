@@ -210,6 +210,7 @@ export class MyComponent {
 | `autocomplete` | `string` | - | Autocomplete attribute value |
 | `matcher` | `(a: any, b: any) => boolean` | - | Custom function to compare values |
 | `emptyValue` | `any` | - | Value to use when no option is selected |
+| `preserveMissingSelection` | `boolean` | `false` | Keep a single selection when no option matches it |
 
 ### Inherited from BaseField
 
@@ -251,6 +252,17 @@ matcher = (a, b) => a?.type === b?.type && a?.id === b?.id;
 // Deep equality (use with caution for performance)
 matcher = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 ```
+
+### Loading options after the value
+
+By default, the dropdown resets an unmatched single value to `undefined`.
+Use `preserve-missing-selection` when the value can arrive before the options:
+
+```html
+<bs-select-dropdown value.bind="country" options.bind="countries" preserve-missing-selection></bs-select-dropdown>
+```
+
+The dropdown keeps the value without a label. Once an option matches, the dropdown uses its value and label as usual.
 
 ## Multi-Select Mode
 
