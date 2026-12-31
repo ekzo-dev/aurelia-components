@@ -90,19 +90,34 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
   }
 
   get valueText(): string {
-    if (this.multiple) {
-      const { options, value } = this;
-
-      return Array.isArray(value)
-        ? value.map((val) => (options as ISelectOption[]).find((option) => option.value === val)!.text).join(', ')
-        : '';
-    }
+    if (this.multiple) return this._multipleValueText;
 
     const { selectedOption, emptyOption } = this;
 
     return emptyOption && emptyOption.value === selectedOption?.value
       ? ''
       : `${selectedOption?.group ? selectedOption.group + ' / ' : ''}${selectedOption?.text ?? ''}`;
+  }
+
+  private get _multipleValueText(): string {
+    const { options, value, matcher } = this;
+
+    if (!Array.isArray(value) || !value.length) return '';
+
+    const choices = Array.isArray(options) ? options : Object.entries(options);
+    const labels: string[] = [];
+
+    for (const selected of value) {
+      const match = choices.find((option) => {
+        const key = 'value' in option ? option.value : option[0];
+
+        return matcher ? matcher(selected, key) : selected === key;
+      });
+
+      if (match) labels.push('text' in match ? match.text : match[1]);
+    }
+
+    return labels.join(', ');
   }
 
   get showClear(): boolean {
