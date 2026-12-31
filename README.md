@@ -1,7 +1,7 @@
 ## Ekzo platform Aurelia basic component
 
-Run `npm run example:bootstrap` for a [standalone Aurelia app](examples/bootstrap/README.md)
-using the Bootstrap and Addons packages from this checkout.
+Run `npm ci` and `npm run example:bootstrap` for a [standalone Aurelia app](examples/bootstrap/README.md)
+using the Bootstrap 6 adapter and Addons from this checkout. See the [5.x migration notes](packages-adapters/bootstrap/README.md#migrating-from-5x).
 
 #### To run Storybook
 

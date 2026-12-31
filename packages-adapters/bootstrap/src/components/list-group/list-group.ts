@@ -1,9 +1,8 @@
-import './list-group.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
 
 import { Breakpoint } from '../../types';
+import { responsiveClass } from '../../variants';
 import { BaseAttribute } from '../base-attribute';
 
 export type BsListGroupHorizontal = Breakpoint | 'always';
@@ -28,7 +27,7 @@ export class BsListGroup extends BaseAttribute {
       'list-group',
       this.flush ? prefix('flush') : '',
       this.numbered ? prefix('numbered') : '',
-      this.horizontal ? prefix(`horizontal${this.horizontal === 'always' ? '' : `-${this.horizontal}`}`) : '',
+      responsiveClass('list-group-horizontal', this.horizontal),
     ].filter(Boolean);
   }
 }

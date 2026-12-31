@@ -1,4 +1,4 @@
-import { BsIcon } from '.';
+import { BsIcon } from '@ekzo-dev/bootstrap';
 
 const iconsList = [
   'alarm',

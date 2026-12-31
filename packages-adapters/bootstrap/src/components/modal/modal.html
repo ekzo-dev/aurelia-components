@@ -1,17 +1,8 @@
-<template class="modal ${animation ? 'fade' : ''}" tabindex="-1">
-  <div class.bind="classes" ref="dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">
-          <au-slot name="title">${title}</au-slot>
-        </h5>
-        <button type="button" bs-close-button click.trigger="hide()" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <au-slot></au-slot>
-      </div>
-      <!-- footer must have no text nodes as it is hidden by :empty selector -->
-      <div class="modal-footer"><au-slot name="footer"></au-slot></div>
-    </div>
+<dialog ref="root" class.bind="classes" aria-label.bind="title">
+  <div class="dialog-header">
+    <h2 class="dialog-title"><au-slot name="title">${title}</au-slot></h2>
+    <button type="button" bs-close-button click.trigger="hide()" aria-label.bind="closeLabel"></button>
   </div>
-</template>
+  <div class="dialog-body"><au-slot></au-slot></div>
+  <div class="dialog-footer"><au-slot name="footer"></au-slot></div>
+</dialog>

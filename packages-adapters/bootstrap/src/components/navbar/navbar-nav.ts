@@ -1,5 +1,3 @@
-import './navbar.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
 
@@ -10,7 +8,11 @@ export class BsNavbarNav extends BaseAttribute {
   @bindable(coerceBoolean)
   scroll: boolean = false;
 
+  scrollChanged(value: boolean): void {
+    this.setClass('au-navbar-scroll', value);
+  }
+
   get classes(): string[] {
-    return ['navbar-nav', this.scroll ? 'navbar-nav-scroll' : ''].filter(Boolean);
+    return this.scroll ? ['navbar-nav', 'au-navbar-scroll'] : ['navbar-nav'];
   }
 }

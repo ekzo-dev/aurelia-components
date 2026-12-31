@@ -1,11 +1,9 @@
 import template from './card.html';
 
-import '../../color-bg.scss';
-import './card.scss';
-
 import { bindable, customElement } from 'aurelia';
 
 import { Variant } from '../../types';
+import { theme } from '../../variants';
 
 @customElement({
   name: 'bs-card-group',
@@ -44,4 +42,10 @@ export class BsCardOverlay {}
 export class BsCard {
   @bindable()
   variant?: Variant;
+
+  get variantClasses(): string {
+    if (!this.variant) return '';
+
+    return theme(this.variant) + (this.variant === 'light' ? ' theme-muted' : ' theme-contrast');
+  }
 }

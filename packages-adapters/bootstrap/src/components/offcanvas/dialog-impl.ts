@@ -1,17 +1,19 @@
+import type { Breakpoint } from '../../types';
+
 import { createDialogConfiguration, IDialogController, IDialogDom, IDialogDomRenderer } from '@aurelia/dialog';
-import { onResolve } from '@aurelia/kernel';
-import { registerHostNode } from '@aurelia/runtime-html';
-import { Controller, IContainer, IPlatform, noop, queueTask, resolve } from 'aurelia';
+import { noop } from 'aurelia';
+import Drawer from 'bootstrap/js/dist/drawer.js';
 
-import { Breakpoint } from '../../types';
+import { renderDialog } from '../dialog-dom';
 
-import { BsOffcanvas, OffcanvasPlacement } from './offcanvas';
+import { drawerClasses, OffcanvasPlacement } from './offcanvas';
 
 export type DialogOptionsBootstrapOffcanvas = {
   /**
    * Title of the offcanvas
    */
   title?: string;
+  closeLabel?: string;
 
   /**
    * Allow body scrolling while the offcanvas is open
@@ -41,55 +43,21 @@ export type DialogOptionsBootstrapOffcanvas = {
 };
 
 export class DialogRendererBootstrapOffcanvas implements IDialogDomRenderer<DialogOptionsBootstrapOffcanvas> {
-  private readonly platform = resolve(IPlatform);
-  private readonly container = resolve(IContainer);
-
-  public render(host: HTMLElement, requestor: IDialogController, options: DialogOptionsBootstrapOffcanvas): IDialogDom {
-    const { platform } = this;
-    let deactivating = false;
-
-    // create dialog host element
-    const offcanvas = platform.document.createElement('bs-offcanvas');
-
-    const onHide = () => {
-      offcanvas.removeEventListener('hide.bs.offcanvas', onHide);
-
-      if (!deactivating) {
-        // call cancel on controller if modal closing is caused by any Bootstrap events
-        void requestor.cancel();
-      }
-    };
-
-    offcanvas.addEventListener('hide.bs.offcanvas', onHide);
-    host.appendChild(offcanvas);
-
-    // create container
-    const container = this.container.createChild();
-
-    registerHostNode(container, offcanvas);
-
-    // activate Bootstrap modal component
-    const dialog = container.invoke(BsOffcanvas);
-    const controller = Controller.$el<BsOffcanvas>(container, dialog, offcanvas, null);
-
-    Object.assign(dialog, options);
-    void controller.activate(controller, null);
-
-    return {
-      contentHost: offcanvas.querySelector('div.offcanvas-body')!,
-      show: () => dialog.show(),
-      hide: () => {
-        deactivating = true;
-
-        return dialog.hide();
-      },
-      dispose: () => {
-        void onResolve(controller.deactivate(controller, null), () => {
-          // remove element next tick to allow Bootstrap finish it's logic
-          queueTask(() => offcanvas.remove());
-        });
-      },
-    };
+  render(host: HTMLElement, requestor: IDialogController, options: DialogOptionsBootstrapOffcanvas = {}): IDialogDom {
+    return renderDialog(
+      host,
+      requestor,
+      'drawer',
+      drawerClasses(options),
+      options.title,
+      options.closeLabel ?? 'Close',
+      (root) =>
+        new Drawer(root, {
+          backdrop: options.backdrop ?? true,
+          keyboard: options.keyboard ?? true,
+          scroll: options.scroll ?? false,
+        })
+    );
   }
 }
 

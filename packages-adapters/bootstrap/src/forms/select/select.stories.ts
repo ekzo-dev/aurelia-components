@@ -1,4 +1,4 @@
-import { BsSelect } from '.';
+import { BsSelect } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Forms / Select',

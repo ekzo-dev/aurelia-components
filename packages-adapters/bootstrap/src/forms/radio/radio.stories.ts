@@ -1,4 +1,4 @@
-import { BsRadio, BsRadioGroup } from '.';
+import { BsRadio } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Forms / Radio',

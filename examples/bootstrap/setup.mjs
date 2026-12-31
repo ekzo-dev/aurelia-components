@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, renameSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +21,7 @@ function npm(cwd, args, capture = false) {
 }
 
 console.log(`Preparing ${app}`);
+npm(root, ['run', 'build:bootstrap']);
 const args = ['pack', '--json', '--ignore-scripts', '--pack-destination', app, ...workspaces];
 const packs = JSON.parse(npm(root, args, true));
 
@@ -33,6 +34,12 @@ for (const file of [
   'package.json',
   'tsconfig.json',
   'index.html',
+  'basic.html',
+  'choices.html',
+  'controls.html',
+  'navigation.html',
+  'dialogs.html',
+  'tests',
   'src',
   'vite.config.mjs',
   'playwright.config.mjs',
@@ -63,6 +70,13 @@ for (const name of [
 }
 for (const { name, integrity } of packs) {
   assert.equal(packages['node_modules/' + name].integrity, integrity, `Wrong archive for ${name}`);
+  const installed = join(app, 'node_modules', name);
+  const manifest = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
+  for (const entry of Object.values(manifest.exports)) {
+    for (const file of typeof entry === 'string' ? [entry] : Object.values(entry)) {
+      assert.ok(existsSync(join(installed, file)), `Missing ${name} export: ${file}`);
+    }
+  }
 }
 
 npm(app, ['run', 'build']);

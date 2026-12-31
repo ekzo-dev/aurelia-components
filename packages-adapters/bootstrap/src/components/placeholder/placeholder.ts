@@ -1,5 +1,3 @@
-import './placeholder.scss';
-
 import { bindable, customAttribute } from 'aurelia';
 
 import { Size } from '../../types';

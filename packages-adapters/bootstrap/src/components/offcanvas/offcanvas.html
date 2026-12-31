@@ -1,14 +1,7 @@
-<template
-  class="${placement ? 'offcanvas-' + placement : ''} ${responsive ? 'offcanvas-' + responsive : 'offcanvas'}"
-  tabindex="-1"
->
-  <div class="offcanvas-header">
-    <h5 class="offcanvas-title">
-      <au-slot name="title">${title}</au-slot>
-    </h5>
-    <button type="button" bs-close-button click.trigger="hide()" aria-label="Close"></button>
+<dialog ref="root" class.bind="classes" aria-label.bind="title">
+  <div class="drawer-header">
+    <h2 class="drawer-title"><au-slot name="title">${title}</au-slot></h2>
+    <button type="button" bs-close-button click.trigger="hide()" aria-label.bind="closeLabel"></button>
   </div>
-  <div class="offcanvas-body">
-    <au-slot></au-slot>
-  </div>
-</template>
+  <div class="drawer-body"><au-slot></au-slot></div>
+</dialog>

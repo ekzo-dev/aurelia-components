@@ -1,12 +1,12 @@
 <template class="${floatingLabel ? 'form-floating' : ''}">
   <label for.one-time="id" if.bind="label && !floatingLabel" class="form-label">${label}</label>
+  <label for.one-time="id" if.bind="label && floatingLabel">${label}</label>
   <textarea
     id.one-time="id"
     class="form-control ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''} ${size ? `form-control-${size}` : ''}"
     value.bind="value"
     ref="control"
   ></textarea>
-  <label for.one-time="id" if.bind="label && floatingLabel">${label}</label>
   <div id.one-time="id + '-error'" class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>
   <div class="valid-feedback" if.bind="validFeedback">${validFeedback}</div>
 </template>

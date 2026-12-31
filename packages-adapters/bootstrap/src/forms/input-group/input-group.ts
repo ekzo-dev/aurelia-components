@@ -1,7 +1,5 @@
 import template from './input-group.html';
 
-import './input-group.scss';
-
 import { bindable, customElement } from 'aurelia';
 
 import { Size } from '../../types';

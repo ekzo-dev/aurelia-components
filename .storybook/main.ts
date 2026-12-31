@@ -1,7 +1,8 @@
 import type { StorybookConfig } from 'storybook/internal/types';
 
-import htmlImport from '@ayatkyo/vite-plugin-html-import';
 import { type InlineConfig, mergeConfig } from 'vite';
+
+import { templateText } from '../template-text.mjs';
 
 const config: StorybookConfig & { viteFinal?: (config: InlineConfig) => InlineConfig | Promise<InlineConfig> } = {
   stories: [
@@ -31,8 +32,7 @@ const config: StorybookConfig & { viteFinal?: (config: InlineConfig) => InlineCo
       define: {
         'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'development'),
       },
-      plugins: [htmlImport()],
-      // https://getbootstrap.com/docs/5.3/getting-started/vite/#configure-vite
+      plugins: [templateText],
       css: {
         preprocessorOptions: {
           scss: {

@@ -12,13 +12,13 @@
     "@aurelia/dialog": "2.0.0-rc.0",
     "@ekzo-dev/bootstrap": "file:./bootstrap.tgz",
     "@ekzo-dev/bootstrap-addons": "file:./bootstrap-addons.tgz",
-    "@popperjs/core": "2.11.8",
+    "@floating-ui/dom": "1.8.1",
     "aurelia": "2.0.0-rc.0",
-    "bootstrap": "5.3.8"
+    "bootstrap": "6.0.0-alpha.2",
+    "vanilla-calendar-pro": "3.4.3"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",
-    "sass": "1.97.3",
     "typescript": "5.9.3",
     "vite": "7.3.1"
   }

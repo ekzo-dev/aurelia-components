@@ -1,8 +1,8 @@
 import './button-group.stories.scss';
 
-import { SIZES } from '../../constants';
+import { BsButtonGroup } from '@ekzo-dev/bootstrap';
 
-import { BsButtonGroup } from '.';
+import { SIZES } from '../../constants';
 
 const meta = {
   title: 'Bootstrap / Components / Button group',

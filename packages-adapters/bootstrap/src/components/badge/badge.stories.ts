@@ -1,4 +1,4 @@
-import { BsBadge } from '.';
+import { BsBadge } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Badge',

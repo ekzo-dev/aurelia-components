@@ -1,7 +1,7 @@
-<template class="${floatingLabel ? 'form-floating' : ''}">
+<template class="${type === 'range' ? 'form-range' : floatingLabel ? 'form-floating' : ''}">
   <label for.one-time="id" if.bind="label && !floatingLabel" class="form-label">${label}</label>
-  <input id.one-time="id" class="${classes}" value.bind="value" ref="control" />
   <label for.one-time="id" if.bind="label && floatingLabel">${label}</label>
+  <input id.one-time="id" class="${classes}" value.bind="value" ref="control" />
   <datalist if.bind="datalist" id.one-time="datalistId">
     <option repeat.for="val of datalist" value.one-time="val"></option>
   </datalist>

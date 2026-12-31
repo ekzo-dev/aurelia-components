@@ -1,4 +1,4 @@
-import { BsDropdownMenu } from '.';
+import { BsDropdownMenu } from '@ekzo-dev/bootstrap';
 
 const directionOptions = ['down', 'up', 'end', 'start'];
 const displayOptions = ['dynamic', 'static'];
@@ -19,7 +19,7 @@ const meta = {
   }),
   parameters: {
     actions: {
-      handles: ['hide.bs.dropdown', 'hidden.bs.dropdown', 'show.bs.dropdown', 'shown.bs.dropdown'],
+      handles: ['hide.bs.menu', 'hidden.bs.menu', 'show.bs.menu', 'shown.bs.menu'],
     },
   },
   argTypes: {
@@ -47,7 +47,7 @@ export const Overview = {
     direction: 'down',
     center: false,
     align: undefined,
-    display: undefined,
+    display: 'dynamic',
     dark: false,
   },
 };
@@ -72,7 +72,7 @@ export const SplitButton = {
     direction: 'down',
     center: false,
     align: undefined,
-    display: undefined,
+    display: 'dynamic',
     dark: false,
   },
 };

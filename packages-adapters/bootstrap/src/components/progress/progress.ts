@@ -1,11 +1,10 @@
 import template from './progress.html';
 
-import './progress.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement } from 'aurelia';
 
 import { Background } from '../../types';
+import { theme } from '../../variants';
 
 @customElement({
   name: 'bs-progress',
@@ -26,4 +25,13 @@ export class BsProgress {
 
   @bindable(coerceBoolean)
   animated: boolean = false;
+
+  get barClass(): string {
+    const { background } = this;
+
+    if (!background) return '';
+    if (background === 'white' || background === 'transparent') return 'bg-' + background;
+
+    return theme(background);
+  }
 }

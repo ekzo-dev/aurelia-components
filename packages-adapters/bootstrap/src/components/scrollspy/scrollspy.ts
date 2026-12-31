@@ -1,12 +1,12 @@
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute, ICustomAttributeViewModel, resolve } from 'aurelia';
-import { ScrollSpy } from 'bootstrap';
+import ScrollSpy from 'bootstrap/js/dist/scrollspy.js';
 
 @customAttribute({
   name: 'bs-scrollspy',
   defaultProperty: 'target',
 })
-export class BsScrollspy implements ScrollSpy.Options, ICustomAttributeViewModel {
+export class BsScrollspy implements ICustomAttributeViewModel {
   @bindable()
   target!: string | Element;
 
@@ -54,8 +54,6 @@ export class BsScrollspy implements ScrollSpy.Options, ICustomAttributeViewModel
       smoothScroll: this.smoothScroll,
       threshold: this.threshold,
       target: this.target,
-      offset: this.offset,
-      method: this.method,
     });
   }
 

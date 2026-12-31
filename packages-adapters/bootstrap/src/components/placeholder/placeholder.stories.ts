@@ -1,7 +1,4 @@
-import 'bootstrap/dist/css/bootstrap-utilities.min.css';
-import 'bootstrap/dist/css/bootstrap-grid.min.css';
-
-import { BsPlaceholder } from '.';
+import { BsPlaceholder } from '@ekzo-dev/bootstrap';
 
 const meta = {
   component: BsPlaceholder,
@@ -71,8 +68,8 @@ export const Color = {
 <span class="col-12 bg-danger" bs-placeholder="animation.bind: animation; size.bind: size"></span>
 <span class="col-12 bg-warning" bs-placeholder="animation.bind: animation; size.bind: size"></span>
 <span class="col-12 bg-info" bs-placeholder="animation.bind: animation; size.bind: size"></span>
-<span class="col-12 bg-light" bs-placeholder="animation.bind: animation; size.bind: size"></span>
-<span class="col-12 bg-dark" bs-placeholder="animation.bind: animation; size.bind: size"></span>
+<span class="col-12 bg-1" bs-placeholder="animation.bind: animation; size.bind: size"></span>
+<span class="col-12 bg-inverse" bs-placeholder="animation.bind: animation; size.bind: size"></span>
 </div>`,
   }),
   args: {

@@ -1,11 +1,10 @@
-import './button.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
-import { Button } from 'bootstrap';
+import Button from 'bootstrap/js/dist/button.js';
 
 import { TOGGLE } from '../../constants';
 import { Size, Variant } from '../../types';
+import { buttonClasses } from '../../variants';
 import { BaseAttribute } from '../base-attribute';
 
 export type ButtonVariant =
@@ -61,6 +60,9 @@ export class BsButton extends BaseAttribute {
   propertyChanged(name: keyof this, newValue?: string | boolean, oldValue?: string | boolean) {
     switch (name) {
       case 'variant':
+        this.setClass(buttonClasses(String(oldValue || 'primary')), false);
+        this.setClass(buttonClasses(String(newValue || 'primary')));
+        break;
 
       case 'size':
         if (oldValue) this.setClass(prefix(oldValue as string), false);
@@ -74,11 +76,11 @@ export class BsButton extends BaseAttribute {
   }
 
   toggle() {
-    Button.getInstance(this.element)?.toggle();
+    Button.getOrCreateInstance(this.element).toggle();
   }
 
   get classes(): string[] {
-    return ['btn', prefix(this.variant), this.size ? prefix(this.size) : '', this.active ? 'active' : ''].filter(
+    return [...buttonClasses(this.variant), this.size ? prefix(this.size) : '', this.active ? 'active' : ''].filter(
       Boolean
     );
   }

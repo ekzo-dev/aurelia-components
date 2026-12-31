@@ -1,9 +1,8 @@
-import './list-group.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
 
 import { Variant } from '../../types';
+import { theme } from '../../variants';
 import { BaseAttribute } from '../base-attribute';
 
 const prefix = (name: string) => `list-group-item-${name}`;
@@ -28,8 +27,8 @@ export class BsListGroupItem extends BaseAttribute {
   propertyChanged(name: keyof this, newValue?: string | boolean, oldValue?: string | boolean) {
     switch (name) {
       case 'variant':
-        if (oldValue) this.setClass(prefix(oldValue as string), false);
-        if (newValue) this.setClass(prefix(newValue as string));
+        if (oldValue) this.setClass(theme(String(oldValue)), false);
+        if (newValue) this.setClass(theme(String(newValue)));
         break;
 
       case 'action':
@@ -43,7 +42,7 @@ export class BsListGroupItem extends BaseAttribute {
       this.disabled ? 'disabled' : '',
       this.active ? 'active' : '',
       this.action ? prefix('action') : '',
-      this.variant ? prefix(this.variant) : '',
+      this.variant ? theme(this.variant) : '',
     ].filter(Boolean);
   }
 }

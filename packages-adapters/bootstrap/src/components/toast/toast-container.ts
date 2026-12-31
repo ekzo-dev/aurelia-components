@@ -1,7 +1,5 @@
 import template from './toast-container.html';
 
-import './toast.scss';
-
 import { customElement, ICustomElementViewModel } from 'aurelia';
 
 @customElement({

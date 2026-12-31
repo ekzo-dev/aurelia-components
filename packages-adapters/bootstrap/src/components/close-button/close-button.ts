@@ -1,17 +1,17 @@
-import './close-button.scss';
-
-// import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
 
 import { BaseAttribute } from '../base-attribute';
 
 @customAttribute('bs-close-button')
 export class BsCloseButton extends BaseAttribute {
-  // TODO: change to @bindable(coerceBoolean) after Aurelia upgrade
   @bindable()
   white: boolean = false;
 
+  whiteChanged(value: boolean): void {
+    this.setClass('fg-white', value);
+  }
+
   get classes(): string[] {
-    return ['btn-close', this.white ? 'btn-close-white' : ''].filter(Boolean);
+    return this.white ? ['btn-close', 'fg-white'] : ['btn-close'];
   }
 }

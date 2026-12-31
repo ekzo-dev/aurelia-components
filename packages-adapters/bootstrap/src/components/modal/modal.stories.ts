@@ -1,4 +1,4 @@
-import { BsModal } from '.';
+import { BsModal } from '@ekzo-dev/bootstrap';
 
 const sizeOptions = ['sm', 'lg', 'xl'];
 const fullscreenOptions = ['always', 'sm-down', 'md-down', 'lg-down', 'xl-down', 'xxl-down'];
@@ -26,7 +26,7 @@ const meta = {
   }),
   parameters: {
     actions: {
-      handles: ['hide.bs.modal', 'hidden.bs.modal', 'hidePrevented.bs.modal', 'show.bs.modal', 'shown.bs.modal'],
+      handles: ['hide.bs.dialog', 'hidden.bs.dialog', 'hidePrevented.bs.dialog', 'show.bs.dialog', 'shown.bs.dialog'],
     },
   },
   argTypes: {

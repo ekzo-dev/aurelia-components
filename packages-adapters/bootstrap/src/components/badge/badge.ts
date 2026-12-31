@@ -1,12 +1,10 @@
 import template from './badge.html';
 
-import '../../color-bg.scss';
-import './badge.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement } from 'aurelia';
 
 import { Variant } from '../../types';
+import { theme } from '../../variants';
 
 @customElement({
   name: 'bs-badge',
@@ -18,4 +16,6 @@ export class BsBadge {
 
   @bindable(coerceBoolean)
   pill: boolean = false;
+
+  readonly theme = theme;
 }

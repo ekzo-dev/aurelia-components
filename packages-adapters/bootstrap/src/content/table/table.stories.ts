@@ -1,4 +1,4 @@
-import { BsTable } from '.';
+import { BsTable } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Content / Table',

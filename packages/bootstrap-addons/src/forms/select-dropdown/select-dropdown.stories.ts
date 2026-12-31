@@ -1,6 +1,5 @@
 import { BsButton, BsOffcanvas } from '@ekzo-dev/bootstrap';
-
-import { BsSelectDropdown } from '.';
+import { BsSelectDropdown } from '@ekzo-dev/bootstrap-addons';
 
 const meta = {
   title: 'Bootstrap Addons / Forms / Select',

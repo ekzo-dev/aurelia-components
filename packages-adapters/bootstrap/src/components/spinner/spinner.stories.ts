@@ -1,4 +1,4 @@
-import { BsSpinner } from '.';
+import { BsSpinner } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Spinner',

@@ -1,36 +1,71 @@
-<template class="addon ${floatingLabel ? 'form-floating' : ''}" bs-dropdown>
-  <label for.one-time="id" if.bind="label && !floatingLabel" class="form-label">${label}</label>
-  <input
-    id.one-time="id"
-    class="form-select ${bsSize ? `form-select-${bsSize}` : ''} ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''}"
-    bs-dropdown-toggle="arrow.bind: false"
-    value="${valueText}"
-    placeholder="${emptyOption?.text ?? ''}"
-    autocomplete="off"
-    keydown.trigger="$event.preventDefault()"
-    ref="control"
-  />
-  <button if.bind="showClear" bs-close-button type="button" click.trigger="clear()"></button>
+<template>
+  <div class="choice-control ${floatingLabel ? 'form-floating' : ''}">
+    <label for.one-time="id" if.bind="label && !floatingLabel" class="form-label">${label}</label>
+    <label for.one-time="id" if.bind="label && floatingLabel"><span>${label}</span></label>
+    <input
+      id.one-time="id"
+      class="form-control form-control-caret ${bsSize ? `form-control-${bsSize}` : ''} ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''}"
+      bs-dropdown-toggle="arrow.bind: false"
+      value="${valueText}"
+      placeholder="${emptyOption?.text ?? ''}"
+      autocomplete="off"
+      inputmode="none"
+      role="combobox"
+      aria-haspopup="dialog"
+      aria-autocomplete="none"
+      aria-keyshortcuts="ArrowDown ArrowUp Enter Space"
+      aria-controls.one-time="id + '-choices'"
+      keydown.trigger="onKey($event)"
+      beforeinput.trigger="onBeforeInput($event)"
+      input.trigger="onInput($event)"
+      ref="control"
+    />
+    <button
+      if.bind="showClear"
+      bs-close-button
+      type="button"
+      aria-label.bind="clearLabel"
+      click.trigger="clear()"
+    ></button>
+    <div class="invalid-feedback" if.bind="invalidFeedback" id.one-time="id + '-error'">${invalidFeedback}</div>
+    <div class="valid-feedback" if.bind="validFeedback">${validFeedback}</div>
+  </div>
   <bs-dropdown-menu
+    id.one-time="id + '-choices'"
+    role="dialog"
+    aria-label.bind="optionsLabel"
+    ref="panel"
     component.ref="menu"
-    popper-config.bind="popperConfig"
-    auto-close.bind="multiple ? 'outside' : true"
+    trigger.bind="control"
+    focusin.trigger="revealChoice($event)"
     change.trigger="publishSelection($event)"
+    auto-close.bind="multiple ? 'outside' : true"
   >
     <template if.bind="optionsCount > 10">
-      <div bs-dropdown-item="text">
-        <input class="form-control" placeholder="Filter options" type="search" value.bind="filter & debounce:250" />
+      <div bs-dropdown-item="text" ref="_searchHeader">
+        <input
+          class="form-control"
+          placeholder.bind="searchLabel"
+          aria-label.bind="searchLabel"
+          type="search"
+          ref="search"
+          value.bind="filter"
+          keydown.trigger="onKey($event)"
+          input.trigger="$event.stopPropagation()"
+          change.trigger="$event.stopPropagation()"
+        />
       </div>
       <hr bs-dropdown-item="divider" />
+      <div role="status" if.bind="noResults" class="menu-text">${noResultsLabel}</div>
     </template>
     <template if.bind="multiple">
       <div
         repeat.for="option of ungroupedOptions | filter:filter"
-        class="dropdown-item ${option.disabled ? 'disabled' : ''}"
+        class="menu-item ${option.disabled ? 'disabled' : ''}"
       >
-        <div class="form-check">
+        <div class="form-field">
           <input
-            class="form-check-input"
+            class="check"
             type="checkbox"
             checked.bind="value"
             matcher.bind="matcher"
@@ -38,15 +73,15 @@
             disabled.one-time="option.disabled"
             id.one-time="optionId($index)"
           />
-          <label class="form-check-label" for.one-time="optionId($index)">${option.text || '&nbsp;'}</label>
+          <label for.one-time="optionId($index)">${option.text || '&nbsp;'}</label>
         </div>
       </div>
       <template repeat.for="[k, v] of groupedOptions | filter:filter">
         <h6 bs-dropdown-item="header">${k}</h6>
-        <div repeat.for="option of v" class="dropdown-item ps-4 ${option.disabled ? 'disabled' : ''}">
-          <div class="form-check">
+        <div repeat.for="option of v" class="menu-item ps-4 ${option.disabled ? 'disabled' : ''}">
+          <div class="form-field">
             <input
-              class="form-check-input"
+              class="check"
               type="checkbox"
               checked.bind="value"
               matcher.bind="matcher"
@@ -54,9 +89,7 @@
               disabled.one-time="option.disabled"
               id.one-time="optionId($index, $parent.$index)"
             />
-            <label class="form-check-label" for.one-time="optionId($index, $parent.$index)"
-              >${option.text || '&nbsp;'}</label
-            >
+            <label for.one-time="optionId($index, $parent.$index)">${option.text || '&nbsp;'}</label>
           </div>
         </div>
       </template>
@@ -66,7 +99,7 @@
       <button
         type="button"
         repeat.for="option of ungroupedOptions | filter:filter:emptyOption"
-        class="dropdown-item ${selected && option.value === selected.value ? 'active' : ''}"
+        class="menu-item ${selected && option.value === selected.value ? 'active' : ''}"
         disabled.one-time="option.disabled"
         click.trigger="selectOption(option)"
       >
@@ -77,7 +110,7 @@
         <button
           type="button"
           repeat.for="option of v"
-          class="ps-4 dropdown-item ${selected && option.value === selected.value ? 'active' : ''}"
+          class="ps-4 menu-item ${selected && option.value === selected.value ? 'active' : ''}"
           disabled.one-time="option.disabled"
           click.trigger="selectOption(option)"
         >
@@ -86,7 +119,4 @@
       </template>
     </template>
   </bs-dropdown-menu>
-  <label for.one-time="id" if.bind="label && floatingLabel"><span>${label}</span></label>
-  <div id.one-time="id + '-error'" class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>
-  <div class="valid-feedback" if.bind="validFeedback">${validFeedback}</div>
 </template>

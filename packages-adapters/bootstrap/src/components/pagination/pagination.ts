@@ -1,7 +1,5 @@
 import template from './pagination.html';
 
-import './pagination.scss';
-
 import { bindable, customElement } from 'aurelia';
 
 @customElement({

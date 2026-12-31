@@ -1,10 +1,8 @@
 import template from './carousel.html';
 
-import './carousel.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel, resolve, slotted } from 'aurelia';
-import { Carousel } from 'bootstrap';
+import Carousel from 'bootstrap/js/dist/carousel.js';
 
 import { coerceBooleanOrString } from '../../utils';
 
@@ -12,7 +10,7 @@ import { coerceBooleanOrString } from '../../utils';
   name: 'bs-carousel',
   template,
 })
-export class BsCarousel implements ICustomElementViewModel, Carousel.Options, EventListenerObject {
+export class BsCarousel implements ICustomElementViewModel, EventListenerObject {
   @bindable(coerceBooleanOrString('carousel'))
   ride: boolean | 'carousel' = false;
 
@@ -66,13 +64,11 @@ export class BsCarousel implements ICustomElementViewModel, Carousel.Options, Ev
       this.activeSlide = 0;
     }
 
-    items[this.activeSlide].classList.add('active');
+    items[this.activeSlide]?.classList.add('active');
   }
 
-  propertyChanged(key: keyof Carousel.Options) {
-    const options: Array<keyof Carousel.Options> = ['interval', 'keyboard', 'pause', 'ride', 'touch', 'wrap'];
-
-    if (options.includes(key)) {
+  propertyChanged(key: keyof this) {
+    if (this.#carousel && ['interval', 'keyboard', 'pause', 'ride', 'wrap'].includes(String(key))) {
       this.#destroyCarousel();
       this.#createCarousel();
     }
@@ -103,17 +99,16 @@ export class BsCarousel implements ICustomElementViewModel, Carousel.Options, Ev
   }
 
   handleEvent(event: Event) {
-    this.activeSlide = (event as unknown as Carousel.Event).to;
+    this.activeSlide = (event as unknown as Event & { to: number }).to;
   }
 
   #createCarousel() {
     this.#carousel = new Carousel(this.element, {
       interval: this.interval,
       keyboard: this.keyboard,
-      wrap: this.wrap,
-      touch: this.touch,
+      ends: this.wrap ? 'loop' : 'stop',
       pause: this.pause,
-      ride: this.ride,
+      autoplay: Boolean(this.ride),
     });
 
     this.element.addEventListener('slide.bs.carousel', this);

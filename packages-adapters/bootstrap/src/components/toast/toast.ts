@@ -1,14 +1,11 @@
 import template from './toast.html';
 
-import '../../transitions.scss';
-import '../../color-bg.scss';
-import './toast.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel, resolve } from 'aurelia';
-import { Toast } from 'bootstrap';
+import Toast from 'bootstrap/js/dist/toast.js';
 
 import { Variant } from '../../types';
+import { theme } from '../../variants';
 import { BsCloseButton } from '../close-button';
 
 @customElement({
@@ -16,7 +13,7 @@ import { BsCloseButton } from '../close-button';
   template,
   dependencies: [BsCloseButton],
 })
-export class BsToast implements ICustomElementViewModel, Toast.Options {
+export class BsToast implements ICustomElementViewModel {
   @bindable()
   header?: string;
 
@@ -32,6 +29,8 @@ export class BsToast implements ICustomElementViewModel, Toast.Options {
   @bindable()
   delay: number = 2000;
 
+  readonly theme = theme;
+
   private toast?: Toast;
 
   constructor(private readonly element: HTMLElement = resolve(HTMLElement)) {}
@@ -45,11 +44,11 @@ export class BsToast implements ICustomElementViewModel, Toast.Options {
   }
 
   show(): Promise<void> {
-    return this.waitAnimation(true);
+    return this.toast?.show() ?? Promise.resolve();
   }
 
   hide(): Promise<void> {
-    return this.waitAnimation(false);
+    return this.toast?.hide() ?? Promise.resolve();
   }
 
   isShown(): boolean | undefined {
@@ -70,7 +69,6 @@ export class BsToast implements ICustomElementViewModel, Toast.Options {
 
   private createToast(): void {
     this.toast = new Toast(this.element, {
-      animation: this.animation,
       autohide: this.autohide,
       delay: this.delay,
     });
@@ -79,25 +77,5 @@ export class BsToast implements ICustomElementViewModel, Toast.Options {
   private destroyToast(): void {
     this.toast?.dispose();
     this.toast = undefined;
-  }
-
-  private waitAnimation(show: boolean): Promise<void> {
-    return new Promise<void>((resolve) => {
-      if (show === this.isShown()) {
-        return resolve();
-      }
-
-      const event = `${show ? 'shown' : 'hidden'}.bs.toast`;
-
-      const listener = () => {
-        this.element.removeEventListener(event, listener);
-        resolve();
-      };
-
-      this.element.addEventListener(event, listener);
-
-      if (!this.isShown()) this.toast?.show();
-      else this.toast?.hide();
-    });
   }
 }

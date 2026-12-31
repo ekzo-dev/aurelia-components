@@ -1,4 +1,4 @@
-import { BsNav } from '.';
+import { BsNav } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Nav',

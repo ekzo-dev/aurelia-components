@@ -1,19 +1,18 @@
-<template class="${mode === 'button' ? '' : 'form-check'} ${inline ? 'form-check-inline' : ''}">
-  <input
-    id.one-time="id"
-    class="${mode === 'button' ? 'btn-check' : 'form-check-input'} ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''}"
-    type="radio"
-    checked.bind="checked"
-    model.bind="value"
-    matcher.bind="matcher"
-    ref="control"
-  />
+<template class="${mode === 'button' ? '' : 'form-field'} ${inline ? 'd-inline-flex' : ''}">
   <label
-    class="${mode === 'button' ? `btn btn-${buttonVariant} ${buttonSize ? `btn-${buttonSize}` : ''}` : 'form-check-label'"
-    for.one-time="id"
-    if.bind="label"
-    >${label}</label
+    class="${mode === 'button' ? `btn-check ${buttonStyle} ${buttonSize ? `btn-${buttonSize}` : ''}` : 'form-field'}"
   >
+    <input
+      id.one-time="id"
+      class="${mode === 'button' ? '' : 'radio'} ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''}"
+      type="radio"
+      checked.bind="checked"
+      model.bind="value"
+      matcher.bind="matcher"
+      ref="control"
+    />
+    <span if.bind="label != null">${label}</span>
+  </label>
   <div id.one-time="id + '-error'" class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>
   <div class="valid-feedback" if.bind="validFeedback">${validFeedback}</div>
 </template>

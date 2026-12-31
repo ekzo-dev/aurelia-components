@@ -1,4 +1,4 @@
-import { BsButton } from '.';
+import { BsButton } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Button',

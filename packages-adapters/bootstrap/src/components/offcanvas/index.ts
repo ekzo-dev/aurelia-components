@@ -1,1 +1,1 @@
-export * from './offcanvas';
+export { BsOffcanvas, type OffcanvasPlacement } from './offcanvas';

@@ -1,5 +1,3 @@
-import './dropdown.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
 
@@ -23,16 +21,27 @@ export class BsDropdown extends BaseAttribute {
     if (!this.direction) this.direction = 'down';
   }
 
-  centerChanged(newValue: boolean) {
-    this.setClass(`drop${this.direction}-center`, newValue);
+  attaching(): void {
+    super.attaching();
+    this.centerChanged(this.center);
+    this.directionChanged(this.direction);
   }
 
-  directionChanged(newValue: BsDropdownDirection, oldValue: BsDropdownDirection) {
-    this.setClass(`drop${oldValue}`, false);
-    this.setClass(`drop${newValue}`);
+  detaching(): void {
+    this.element.removeAttribute('data-menu-center');
+    this.element.removeAttribute('data-menu-side');
+    super.detaching();
+  }
+
+  centerChanged(value: boolean): void {
+    this.element.toggleAttribute('data-menu-center', value);
+  }
+
+  directionChanged(value: BsDropdownDirection): void {
+    this.element.dataset.menuSide = value === 'down' ? 'bottom' : value === 'up' ? 'top' : value;
   }
 
   get classes(): string[] {
-    return [`drop${this.direction}`, this.center ? `drop${this.direction}-center` : ''].filter(Boolean);
+    return ['position-relative'];
   }
 }

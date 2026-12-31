@@ -1,7 +1,5 @@
 import template from './input.html';
 
-import './input.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, BindingMode, customElement } from 'aurelia';
 
@@ -64,7 +62,7 @@ export class BsInput extends BaseField implements HTMLInputBase {
 
   @bindable()
   get placeholder(): string | undefined {
-    // https://getbootstrap.com/docs/5.3/forms/floating-labels/#example
+    // https://getbootstrap.com/docs/6.0/forms/floating-labels/#example
     return !this._placeholder && this.floatingLabel ? ' ' : this._placeholder;
   }
   set placeholder(value: string) {
@@ -111,7 +109,7 @@ export class BsInput extends BaseField implements HTMLInputBase {
 
   get classes(): string {
     return [
-      this.type === 'range' ? 'form-range' : `form-control${this.readonly ? '-plaintext' : ''}`,
+      this.type === 'range' ? 'form-range-input' : `form-control${this.readonly ? '-plaintext' : ''}`,
       this.bsSize ? `form-control-${this.bsSize}` : null,
       this.valid === true ? 'is-valid' : null,
       this.valid === false ? 'is-invalid' : null,

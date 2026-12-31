@@ -1,8 +1,8 @@
 import './popover.stories.scss';
 
-import { TOOLTIP_PLACEMENTS, TOOLTIP_TRIGGERS } from '../../constants';
+import { BsPopover } from '@ekzo-dev/bootstrap';
 
-import { BsPopover } from '.';
+import { TOOLTIP_PLACEMENTS, TOOLTIP_TRIGGERS } from '../../constants';
 
 const meta = {
   title: 'Bootstrap / Components / Popover',

@@ -1,0 +1,112 @@
+/* Structural rules for custom hosts. The application supplies Bootstrap once. */
+@layer custom {
+  bs-input,
+  bs-textarea,
+  bs-select,
+  bs-table,
+  bs-alert,
+  bs-accordion,
+  bs-accordion-item,
+  bs-carousel,
+  bs-carousel-item,
+  bs-carousel-caption {
+    display: block;
+  }
+
+  /* In alpha.2 the grow variant follows spinner-sm and resets its dimensions. */
+  bs-spinner.spinner-grow.spinner-sm {
+    --bs-spinner-width: 0.75em;
+    --bs-spinner-height: 0.75em;
+  }
+
+  bs-accordion-item > h2 {
+    margin: 0;
+  }
+
+  bs-accordion-item .accordion-header {
+    border: 0;
+  }
+
+  bs-accordion-item[open] .accordion-icon {
+    transform: var(--bs-accordion-btn-icon-transform);
+  }
+
+  [data-bs-toggle='menu'].menu-toggle::after {
+    content: '';
+    border: 0.3em solid transparent;
+    border-bottom: 0;
+    border-top-color: currentcolor;
+    display: inline-block;
+    margin-inline-start: 0.25em;
+    vertical-align: middle;
+  }
+
+  bs-input,
+  bs-textarea,
+  bs-select {
+    width: 100%;
+  }
+
+  bs-icon {
+    display: inline-block;
+    vertical-align: text-bottom;
+  }
+
+  bs-icon svg {
+    width: 1.2em;
+    height: 1.2em;
+    display: block;
+  }
+
+  .input-group > :is(bs-input, bs-textarea, bs-select) {
+    position: relative;
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+  }
+
+  .input-group > :is(bs-input, bs-textarea, bs-select):focus-within {
+    z-index: 3;
+  }
+
+  .input-group > :is(bs-input, bs-textarea, bs-select):not(:last-child) > .form-control {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .input-group > :is(bs-input, bs-textarea, bs-select):not(:first-child) > .form-control {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  bs-pagination-item:not(.disabled) a,
+  bs-dropdown-menu a:not(.disabled) {
+    cursor: pointer;
+  }
+
+  bs-modal .dialog-footer:empty {
+    display: none;
+  }
+
+  /* Bootstrap bounds the dialog and locks the page. Give long content a scroll
+     surface when the caller hasn't opted into a separately scrolling body. */
+  dialog.au-dialog-scroll-whole[open] {
+    overflow: auto;
+  }
+
+  bs-card > :is(img, svg):first-child {
+    border-start-start-radius: var(--bs-card-inner-border-radius);
+    border-start-end-radius: var(--bs-card-inner-border-radius);
+    width: 100%;
+  }
+
+  bs-card > :is(img, svg):last-child {
+    border-end-start-radius: var(--bs-card-inner-border-radius);
+    border-end-end-radius: var(--bs-card-inner-border-radius);
+    width: 100%;
+  }
+
+  bs-card .card-img-overlay + img {
+    border-radius: var(--bs-card-inner-border-radius);
+  }
+}

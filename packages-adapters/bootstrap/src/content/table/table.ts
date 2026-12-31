@@ -1,12 +1,10 @@
 import template from './table.html';
 
-import './table.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel, resolve } from 'aurelia';
 
-import { VARIANTS } from '../../constants';
 import { Breakpoint, Variant } from '../../types';
+import { responsiveClass, theme } from '../../variants';
 
 @customElement({
   name: 'bs-table',
@@ -50,32 +48,27 @@ export class BsTable implements ICustomElementViewModel {
     });
   }
 
-  propertyChanged(name: keyof this, value: any): void {
+  propertyChanged(name: keyof this, value: unknown, previous?: unknown): void {
     switch (name) {
       case 'size':
         this.toggleClass('sm', value === 'sm');
         break;
 
       case 'variant':
-        VARIANTS.forEach((variant) => {
-          this.toggleClass(variant, value === variant);
-        });
+        if (previous) this.table.classList.remove(theme(String(previous)));
+        if (value) this.table.classList.add(theme(String(value)));
         break;
 
       case 'responsive':
         break;
 
       default:
-        this.toggleClass(name === 'stripedColumns' ? 'striped-columns' : name.toString(), value);
+        this.toggleClass(name === 'stripedColumns' ? 'striped-columns' : name.toString(), Boolean(value));
     }
   }
 
   get classes(): string {
-    const { responsive } = this;
-
-    return [responsive ? (responsive === 'always' ? 'table-responsive' : `table-responsive-${responsive}`) : undefined]
-      .filter(Boolean)
-      .join(' ');
+    return responsiveClass('table-responsive', this.responsive);
   }
 
   private toggleClass(name: string, force?: boolean): void {

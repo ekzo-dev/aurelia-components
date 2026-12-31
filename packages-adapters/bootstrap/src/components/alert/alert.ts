@@ -1,13 +1,11 @@
 import template from './alert.html';
 
-import '../../transitions.scss';
-import './alert.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel, resolve } from 'aurelia';
-import { Alert } from 'bootstrap';
+import Alert from 'bootstrap/js/dist/alert.js';
 
 import { Variant } from '../../types';
+import { theme } from '../../variants';
 import { BsCloseButton } from '../close-button';
 
 @customElement({
@@ -21,6 +19,8 @@ export class BsAlert implements ICustomElementViewModel {
 
   @bindable(coerceBoolean)
   dismissible: boolean = false;
+
+  readonly theme = theme;
 
   #alert?: Alert;
 
@@ -40,7 +40,7 @@ export class BsAlert implements ICustomElementViewModel {
   }
 
   close(): void {
-    return this.#alert?.close();
+    void this.#alert?.close();
   }
 
   #createAlert() {

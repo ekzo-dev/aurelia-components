@@ -1,7 +1,5 @@
 import template from './button-group.html';
 
-import './button-group.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement } from 'aurelia';
 

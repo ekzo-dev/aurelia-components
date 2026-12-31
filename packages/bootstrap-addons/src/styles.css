@@ -1,0 +1,123 @@
+@layer custom {
+  bs-select-dropdown,
+  bs-duration-input {
+    display: block;
+    position: relative;
+  }
+
+  bs-select-dropdown .menu {
+    --bs-menu-min-width: var(--choice-width, 10rem);
+    --bs-menu-max-height: 50dvh;
+    --bs-menu-overflow-y: auto;
+  }
+
+  bs-select-dropdown .menu-item,
+  bs-select-dropdown .menu-header {
+    white-space: normal;
+  }
+
+  bs-select-dropdown .menu-item label {
+    display: block;
+    width: 100%;
+  }
+
+  bs-select-dropdown .menu-text:has(input[type='search']) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bs-menu-bg);
+    box-shadow: 0 calc(-1 * var(--bs-menu-padding-y)) var(--bs-menu-bg);
+  }
+
+  /* Keep the native control as the hit target for the Bootstrap caret.
+     Clear shares its grid cell, never the label or feedback row. */
+  bs-select-dropdown .choice-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    --choice-caret-space: 2.25rem;
+    --choice-clear-size: max(1.75rem, 1.5em);
+  }
+
+  bs-select-dropdown .choice-control:not(.form-floating) > label {
+    grid-row: 1;
+  }
+
+  bs-select-dropdown .choice-control.form-floating > label {
+    grid-area: 2 / 1;
+    max-width: calc(100% - var(--choice-caret-space) - var(--choice-clear-size));
+  }
+
+  bs-select-dropdown .choice-control > input {
+    grid-area: 2 / 1;
+    cursor: pointer;
+    caret-color: transparent;
+    padding-inline-end: var(--choice-caret-space);
+  }
+
+  bs-select-dropdown .choice-control > input:disabled {
+    cursor: default;
+  }
+
+  bs-select-dropdown .choice-control:has(.btn-close) > input {
+    padding-inline-end: calc(var(--choice-caret-space) + var(--choice-clear-size) + 0.25em);
+  }
+
+  bs-select-dropdown .choice-control > .btn-close {
+    grid-area: 2 / 1;
+    place-self: center end;
+    margin-inline-end: var(--choice-caret-space);
+    width: var(--choice-clear-size);
+    height: var(--choice-clear-size);
+    z-index: 1;
+  }
+
+  bs-select-dropdown .choice-control > :is(.invalid-feedback, .valid-feedback) {
+    grid-row: 3;
+  }
+
+  bs-duration-input fieldset {
+    position: relative;
+  }
+
+  bs-duration-input fieldset:focus-within {
+    outline: var(--bs-border-width) solid currentcolor;
+    outline-offset: 2px;
+  }
+
+  bs-duration-input span {
+    user-select: none;
+  }
+
+  bs-duration-input input[type='number'] {
+    border: 0;
+    min-inline-size: 2ch;
+    appearance: textfield;
+    outline: 0;
+    text-align: right;
+    field-sizing: content;
+    background: transparent;
+    color: inherit;
+  }
+
+  bs-duration-input input[type='number']::-webkit-outer-spin-button,
+  bs-duration-input input[type='number']::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  bs-duration-input input[id] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @supports not (field-sizing: content) {
+    bs-duration-input input[type='number'] {
+      inline-size: 3ch;
+    }
+  }
+}

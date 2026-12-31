@@ -1,11 +1,6 @@
-import '../../transitions.scss';
-import './tooltip.scss';
-
-import type * as Popper from '@popperjs/core';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute, ICustomAttributeViewModel, resolve } from 'aurelia';
-import { Tooltip } from 'bootstrap';
+import Tooltip, { type TooltipConfig } from 'bootstrap/js/dist/tooltip.js';
 
 export type TooltipTrigger =
   | 'click'
@@ -21,7 +16,7 @@ export type TooltipTrigger =
   name: 'bs-tooltip',
   defaultProperty: 'title',
 })
-export class BsTooltip implements Partial<Tooltip.Options>, ICustomAttributeViewModel {
+export class BsTooltip implements ICustomAttributeViewModel {
   @bindable(coerceBoolean)
   animation: boolean = true;
 
@@ -29,7 +24,7 @@ export class BsTooltip implements Partial<Tooltip.Options>, ICustomAttributeView
   allowList?: Record<keyof HTMLElementTagNameMap | '*', Array<string | RegExp>>;
 
   @bindable()
-  boundary: Popper.Boundary = 'clippingParents';
+  boundary: TooltipConfig['boundary'] = 'clippingParents';
 
   @bindable()
   container: string | Element | false = false;
@@ -47,19 +42,19 @@ export class BsTooltip implements Partial<Tooltip.Options>, ICustomAttributeView
   html: boolean = false;
 
   @bindable()
-  offset: Tooltip.Offset | string | Tooltip.OffsetFunction = [0, 6];
+  offset: TooltipConfig['offset'] = [0, 6];
 
   @bindable()
-  placement: Tooltip.PopoverPlacement | (() => Tooltip.PopoverPlacement) = 'top';
+  placement: TooltipConfig['placement'] = 'top';
 
   @bindable()
-  popperConfig: Partial<Popper.Options> | Tooltip.PopperConfigFunction | null = null;
+  floatingConfig: TooltipConfig['floatingConfig'] = null;
 
   @bindable(coerceBoolean)
   sanitize: boolean = true;
 
   @bindable()
-  sanitizeFn?: () => void | null;
+  sanitizeFn?: TooltipConfig['sanitizeFn'];
 
   @bindable()
   selector: string | false = false;
@@ -127,7 +122,7 @@ export class BsTooltip implements Partial<Tooltip.Options>, ICustomAttributeView
     return this.tooltip?.update();
   }
 
-  setContent(content?: Record<string, string | Element | Tooltip.SetContentFunction | null>) {
+  setContent(content: Parameters<Tooltip['setContent']>[0] = {}) {
     return this.tooltip?.setContent(content);
   }
 
@@ -140,8 +135,8 @@ export class BsTooltip implements Partial<Tooltip.Options>, ICustomAttributeView
     this.tooltip = undefined;
   }
 
-  protected getOptions(): Partial<Tooltip.Options> {
-    const options: Partial<Tooltip.Options> = {};
+  protected getOptions(): Partial<TooltipConfig> {
+    const options: Partial<TooltipConfig> = {};
 
     Object.keys((this as ICustomAttributeViewModel).$controller!.definition.bindables).forEach((name) => {
       if (this[name as keyof this] !== undefined) {

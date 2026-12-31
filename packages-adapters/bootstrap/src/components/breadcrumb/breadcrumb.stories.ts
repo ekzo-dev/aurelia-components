@@ -1,4 +1,4 @@
-import { BsBreadcrumb } from '.';
+import { BsBreadcrumb } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Breadcrumb',

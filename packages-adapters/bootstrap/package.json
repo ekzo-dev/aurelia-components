@@ -1,7 +1,7 @@
 {
   "name": "@ekzo-dev/bootstrap",
   "description": "Aurelia Bootstrap adapter",
-  "version": "5.3.10",
+  "version": "6.0.0-alpha.0",
   "homepage": "https://github.com/ekzo-dev/aurelia-components/tree/main/packages-adapters/bootstrap",
   "repository": {
     "type": "git",
@@ -9,28 +9,27 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@ekzo-dev/toolkit": "^1.3.0",
-    "@popperjs/core": "^2.11.8",
-    "@types/bootstrap": "~5.2.10",
-    "bootstrap": "~5.3.7",
     "bootstrap-icons": "^1.13.1"
   },
-  "peerDependencies": {
-    "aurelia": "^2.0.0-rc.0",
-    "@aurelia/dialog": "^2.0.0-rc.0"
+  "devDependencies": {
+    "@ekzo-dev/toolkit": "1.4.0"
   },
-  "main": "src/index.ts",
+  "peerDependencies": {
+    "@aurelia/dialog": "2.0.0-rc.0",
+    "aurelia": "2.0.0-rc.0",
+    "bootstrap": "6.0.0-alpha.2"
+  },
+  "main": "./dist/index.js",
   "files": [
-    "src"
+    "dist"
   ],
   "scripts": {
     "lint:js": "eslint src --ext .js,.ts",
     "lint:css": "stylelint \"**/*.*css\" --allow-empty-input",
     "lint:html": "prettier \"**/*.html\" --no-error-on-unmatched-pattern",
     "lint:all": "npm run lint:js && npm run lint:html && npm run lint:css",
-    "start": "webpack serve",
-    "build": "rimraf dist && webpack --env production",
-    "analyze": "rimraf dist && webpack --env production --analyze",
+    "build": "node ../../build-bootstrap.mjs",
+    "prepack": "npm run build",
     "test": "jest"
   },
   "jest": {
@@ -40,20 +39,51 @@
     "testEnvironment": "jsdom",
     "transform": {
       "\\.(css|less|sass|scss|styl|jpg|jpeg|png|gif|eot|otf|webp|svg|ttf|woff|woff2|mp4|webm|wav|mp3|m4a|aac|oga)$": "jest-transform-stub",
-      "\\.(ts|html)$": "@aurelia/ts-jest"
+      "\\.(ts|html)$": "@aurelia/ts-jest",
+      "^.+\\.js$": [
+        "ts-jest",
+        {
+          "tsconfig": {
+            "allowJs": true,
+            "module": "CommonJS",
+            "target": "ES2021",
+            "isolatedModules": true
+          }
+        }
+      ]
     },
     "collectCoverage": true,
     "collectCoverageFrom": [
       "src/**/*.ts",
       "!src/**/*.d.ts"
     ],
-    "globals": {
-      "ts-jest": {
-        "isolatedModules": true
-      }
-    }
+    "transformIgnorePatterns": [
+      "node_modules/(?!bootstrap/js/dist/)"
+    ]
   },
   "publishConfig": {
     "access": "public"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fields": {
+      "types": "./dist/fields.d.ts",
+      "default": "./dist/fields.js"
+    },
+    "./menu": {
+      "types": "./dist/menu.d.ts",
+      "default": "./dist/menu.js"
+    },
+    "./dialog": {
+      "types": "./dist/dialog.d.ts",
+      "default": "./dist/dialog.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
   }
 }
