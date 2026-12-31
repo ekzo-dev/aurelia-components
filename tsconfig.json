@@ -12,11 +12,12 @@
     "skipLibCheck": true,
     "strict": true,
     "paths": {
-      "@ekzo-dev/*": ["packages/*/src", "packages-adapters/*/src"]
+      "@ekzo-dev/*": ["packages/*/src", "packages-adapters/*/src"],
+      "@ekzo-dev/bootstrap/*": ["packages-adapters/bootstrap/src/*"]
     },
     "types": ["vite/client"]
   },
-  "include": ["packages/*/src", "packages-adapters/*/src", ".storybook"],
+  "include": ["packages/*/src", "packages-adapters/*/src", ".storybook/*.ts"],
   "exclude": ["dist", "node_modules", "test"],
   "files": ["resource.d.ts"]
 }
