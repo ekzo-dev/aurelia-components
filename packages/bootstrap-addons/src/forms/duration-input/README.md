@@ -135,19 +135,6 @@ The component uses standard Bootstrap form control classes and can be styled usi
 ></bs-duration-input>
 ```
 
-## Accessibility
+## Environment
 
-The component follows accessibility best practices:
-
-- Proper label association
-- ARIA attributes for validation states
-- Keyboard navigation support
-- Screen reader friendly
-
-## Browser Support
-
-Requires browsers that support:
-
-- ES2015+
-- Custom Elements
-- Temporal API (polyfilled)
+The duration editor uses the Temporal polyfill and relies on the browser for `Intl.DurationFormat`.

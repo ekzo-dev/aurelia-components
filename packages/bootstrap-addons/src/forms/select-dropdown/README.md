@@ -2,23 +2,7 @@
 
 An enhanced select component with improved styling and functionality, extending the base `BsSelect` component.
 
-## Overview
-
-The Select Dropdown component provides a feature-rich alternative to native select elements with Bootstrap styling, multi-select support, and performance optimization for large datasets.
-
-## Features
-
-- Single and multi-select support
-- Multiple option formats (array, object, entries)
-- Empty value handling
-- Bootstrap form styling
-- Floating label support
-- Size variants (sm, lg)
-- Performance optimized for large datasets
-- Custom value matching
-- Keyboard navigation
-- Full Bootstrap form integration
-- Inherits all BaseField functionality
+Use this field for typed choices, multiple selection and local search. See the package README for registration and styles.
 
 ## Basic Usage
 
@@ -270,8 +254,7 @@ When `multiple` is true:
 
 - Value is an array
 - Multiple options can be selected
-- Ctrl/Cmd+Click to toggle selection
-- Shift+Click for range selection
+- Toggle individual checkboxes. Shift-click does not select a range.
 
 ```typescript
 export class MyComponent {
@@ -336,3 +319,26 @@ Requires browsers that support:
 - ES2015+
 - Custom Elements
 - HTML5 form controls
+
+## Interaction and limits
+
+Above ten options a search field filters labels immediately. Localize
+`optionsLabel` (popup name), `searchLabel`, `clearLabel` and `noResultsLabel`.
+Enter in the search keeps the query open without choosing or submitting,
+even with one result. Use ArrowDown/ArrowUp from the trigger or search to
+focus a result. Press Enter on a choice button or Space on a checkbox.
+Escape closes the menu; Tab moves on.
+The caption input stays in the form for native validity; don't
+make it readonly. Search is not a second selection. Single choice and
+Clear dispatch bubbling input then change. Multiple checkbox edits
+publish a fresh array and let the existing change bubble.
+
+While a keyboard-focused result owns the open menu, a resize keeps that
+same result in view. Pointer presses and wheel scrolling take precedence.
+Closing the menu drops the search, not the current selection.
+
+Options are not virtualized. For very large lists limit results at the
+source and supply appropriate status, labels and validity. The field
+uses a Bootstrap 6 Menu, not a second Combobox instance. Use the same
+browser support policy as Bootstrap 6 and test keyboard, assistive
+technology and mobile input with your actual form.
