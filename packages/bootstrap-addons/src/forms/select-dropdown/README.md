@@ -209,7 +209,7 @@ export class MyComponent {
 | `bsSize` | `'sm' \| 'lg'` | - | Bootstrap size variant |
 | `autocomplete` | `string` | - | Autocomplete attribute value |
 | `matcher` | `(a: any, b: any) => boolean` | - | Custom function to compare values |
-| `emptyValue` | `any` | - | Value to use when no option is selected |
+| `emptyValue` | `any` | `null` | Value to use when no option is selected |
 | `preserveMissingSelection` | `boolean` | `false` | Keep a single selection when no option matches it |
 
 ### Inherited from BaseField
@@ -281,7 +281,9 @@ export class MyComponent {
 
 ## Empty Value Handling
 
-Use `emptyValue` to specify what value should be used when no option is selected:
+The empty option is matched by strict equality, independently of `matcher`.
+To let users select `null`, set `empty-value.bind="undefined"` and include an
+option with value `undefined` for the placeholder and Clear button.
 
 ```html
 <!-- Use null for empty -->

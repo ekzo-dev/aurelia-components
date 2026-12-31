@@ -99,6 +99,87 @@ describe('bs-select-dropdown', () => {
     expect(items(fixture.appHost).map((item) => item.textContent.trim())).toStrictEqual(['Alpha', 'Bravo', 'Charlie']);
   });
 
+  it.each([
+    { empty: undefined, choice: null },
+    { empty: null, choice: undefined },
+  ])('lets the user select $choice and clear back to $empty', async ({ empty, choice }) => {
+    const binding = empty === undefined ? 'empty-value.bind="undefined"' : '';
+    const host = {
+      value: empty,
+      options: [
+        { value: empty, text: 'All' },
+        { value: choice, text: 'Unassigned' },
+      ],
+    };
+    const fixture = createFixture(
+      `<bs-select-dropdown value.bind="value" options.bind="options" ${binding}></bs-select-dropdown>`,
+      host,
+      [BootstrapConfiguration, BsSelectDropdown]
+    );
+
+    fixtures.push(fixture);
+    await fixture.started;
+    await tasksSettled();
+
+    const { appHost } = fixture;
+    const input = control(appHost);
+
+    expect(input.placeholder).toBe('All');
+    await open(appHost);
+    expect(items(appHost).map((item) => item.textContent.trim())).toStrictEqual(['Unassigned']);
+    items(appHost)[0].click();
+    await tasksSettled();
+    expect(host.value).toBe(choice);
+    expect(input.value).toBe('Unassigned');
+    expect(items(appHost)[0].classList.contains('active')).toBe(true);
+
+    const [clear] = appHost.querySelectorAll<HTMLButtonElement>('.btn-close');
+
+    clear.click();
+    await tasksSettled();
+    expect(host.value).toBe(empty);
+    expect(input.value).toBe('');
+    expect(input.placeholder).toBe('All');
+    expect(items(appHost)[0].classList.contains('active')).toBe(false);
+  });
+
+  it('finds the empty option even when it follows the selected value', async () => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.value = undefined;
+      host.options = [
+        [undefined, 'Unassigned'],
+        [null, 'All'],
+      ];
+    });
+
+    expect(control(appHost).value).toBe('Unassigned');
+    expect(control(appHost).placeholder).toBe('All');
+    component.dropdown.clear();
+    await tasksSettled();
+    expect(component.value).toBeNull();
+  });
+
+  it('keeps an undefined option searchable without highlighting it for a missing selection', async () => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.preserveMissingSelection = true;
+      host.options = [
+        { value: undefined, text: 'Unassigned', group: 'Other' },
+        ...Array.from({ length: 10 }, (_, value) => ({ value, text: String(value) })),
+      ];
+    });
+
+    await open(appHost);
+    component.dropdown.filter = 'Unassigned';
+    await tasksSettled();
+    expect(items(appHost)).toHaveLength(1);
+    expect(items(appHost)[0].classList.contains('active')).toBe(false);
+
+    items(appHost)[0].click();
+    await tasksSettled();
+    expect(component.value).toBeUndefined();
+    expect(control(appHost).value).toBe('Other / Unassigned');
+  });
+
   it('clears an unmatched single value by default', async () => {
     const { component } = await mountSelect((host) => {
       host.options = [];
