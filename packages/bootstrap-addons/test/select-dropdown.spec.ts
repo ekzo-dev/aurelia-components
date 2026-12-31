@@ -1,5 +1,6 @@
 import { tasksSettled } from '@aurelia/runtime';
 import { BootstrapConfiguration } from '@ekzo-dev/bootstrap';
+import { valueConverter } from 'aurelia';
 
 import { createFixture } from '@aurelia/testing';
 
@@ -140,6 +141,74 @@ describe('bs-select-dropdown', () => {
 
     expect(control(fixture.appHost).value).toBe('Bravo');
     expect(fixture.appHost.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1].checked).toBe(true);
+  });
+
+  it('updates the bound string once per checkbox edit', async () => {
+    @valueConverter('csv')
+    class Csv {
+      toView(value: string): string[] {
+        return value ? value.split(',') : [];
+      }
+
+      fromView(values: string[]): string {
+        return values.join(',');
+      }
+    }
+
+    const writes: string[] = [];
+    const host = {
+      selection: 'a',
+      get value(): string {
+        return this.selection;
+      },
+      set value(value: string) {
+        writes.push(value);
+        this.selection = value;
+      },
+      options: [
+        { value: 'a', text: 'Alpha' },
+        { value: 'b', text: 'Bravo', group: 'Other' },
+      ],
+      changed: jest.fn(),
+    };
+    const fixture = createFixture(
+      `<bs-select-dropdown multiple value.bind="value | csv" options.bind="options"
+        change.trigger="changed($event.target)"></bs-select-dropdown>`,
+      host,
+      [BootstrapConfiguration, BsSelectDropdown, Csv]
+    );
+
+    fixtures.push(fixture);
+    await fixture.started;
+    await tasksSettled();
+    await open(fixture.appHost);
+
+    const [alpha, bravo] = fixture.appHost.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+
+    bravo.click();
+    await tasksSettled();
+    expect(host.value).toBe('a,b');
+    expect(control(fixture.appHost).value).toBe('Alpha, Bravo');
+
+    alpha.click();
+    await tasksSettled();
+    expect(host.value).toBe('b');
+    expect(writes).toStrictEqual(['a,b', 'b']);
+    expect(host.changed.mock.calls).toStrictEqual([[bravo], [alpha]]);
+  });
+
+  it('does not replace the selection when the search field changes', async () => {
+    const fixture = await mountSelect((host) => {
+      host.multiple = true;
+      host.value = [0];
+      host.options = Array.from({ length: 11 }, (_, value) => ({ value, text: String(value) }));
+    });
+    const before = fixture.component.value;
+    const [search] = menu(fixture.appHost).querySelectorAll('input[type="search"]');
+
+    search.dispatchEvent(new Event('change', { bubbles: true }));
+    await tasksSettled();
+    expect(fixture.component.value).toBe(before);
   });
 
   it('marks the option of the bound value as active', async () => {

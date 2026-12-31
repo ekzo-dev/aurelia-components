@@ -89,6 +89,18 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
     this.#dispatchEvents();
   }
 
+  publishSelection(event: Event): void {
+    const { target } = event;
+
+    if (!(target instanceof HTMLInputElement) || target.type !== 'checkbox') return;
+
+    // checked.bind mutates the array in place. Give two-way bindings a new
+    // reference and let the original change event bubble.
+    if (this.multiple && Array.isArray(this.value)) {
+      this.value = this.value.slice();
+    }
+  }
+
   get valueText(): string {
     if (this.multiple) return this._multipleValueText;
 
