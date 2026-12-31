@@ -163,6 +163,86 @@ describe('bs-select-dropdown', () => {
     expect(component.changes).toStrictEqual(['a', null]);
   });
 
+  it.each([false, true])('does not undo a later pick or Clear (preserve=%s)', async (preserve) => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.preserveMissingSelection = preserve;
+      host.matcher = (value, option) => String(value).toLowerCase() === option;
+    });
+    const { dropdown } = component;
+
+    dropdown.value = 'B';
+    expect(dropdown.selectedOption?.text).toBe('Bravo');
+    dropdown.selectOption({ value: 'c', text: 'Charlie' });
+    await tasksSettled();
+    expect(component.value).toBe('c');
+    expect(control(appHost).value).toBe('Charlie');
+
+    dropdown.value = 'B';
+    expect(dropdown.selectedOption?.text).toBe('Bravo');
+    dropdown.clear();
+    await tasksSettled();
+    expect(component.value).toBeUndefined();
+    expect(control(appHost).value).toBe('');
+  });
+
+  it('never writes a replaced option to the binding, even temporarily', async () => {
+    const { component, observerLocator } = await mountSelect((host) => {
+      host.value = '1';
+      host.options = [['1', 'Old']];
+      host.matcher = (value, option) => Number(value) === Number(option);
+    });
+    const { dropdown } = component;
+
+    dropdown.value = 1;
+    expect(dropdown.selectedOption?.text).toBe('Old');
+
+    const observer = observerLocator.getObserver(component, 'value');
+    const writes: unknown[] = [];
+    const subscriber = { handleChange: (value: unknown) => writes.push(value) };
+
+    observer.subscribe(subscriber);
+
+    try {
+      dropdown.options = [['01', 'New']];
+      expect(dropdown.selectedOption?.text).toBe('New');
+      await tasksSettled();
+      expect(writes).toStrictEqual(['01']);
+    } finally {
+      observer.unsubscribe(subscriber);
+    }
+  });
+
+  it('discards a pending empty option when switching to multiple selection', async () => {
+    const { component } = await mountSelect();
+    const { dropdown } = component;
+
+    dropdown.options = [
+      [null, 'None'],
+      ['b', 'Bravo'],
+    ];
+    expect(dropdown.selectedOption?.text).toBe('Bravo');
+    dropdown.multiple = true;
+    await tasksSettled();
+    expect(dropdown.emptyOption).toBeUndefined();
+  });
+
+  it('discards a pending reset on unbind and resumes updates on rebind', async () => {
+    const fixture = await mountSelect();
+    const { dropdown } = fixture.component;
+
+    dropdown.value = 'missing';
+    expect(dropdown.selectedOption).toBeUndefined();
+    await fixture.stop();
+    await tasksSettled();
+    expect(dropdown.value).toBe('missing');
+
+    fixture.component.value = 'also missing';
+    await fixture.au.start();
+    await tasksSettled();
+    expect(fixture.component.dropdown).toBe(dropdown);
+    expect(fixture.component.value).toBeUndefined();
+  });
+
   it('uses the matcher for multi-select labels in selection order', async () => {
     const fixture = await mountSelect((host) => {
       host.multiple = true;
