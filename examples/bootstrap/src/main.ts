@@ -1,10 +1,12 @@
-import template from './booking.html';
-
-import 'bootstrap/dist/css/bootstrap-reboot.min.css';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import '@ekzo-dev/bootstrap/styles.css';
+import '@ekzo-dev/bootstrap-addons/styles.css';
 
 import { BootstrapConfiguration, type ISelectOption } from '@ekzo-dev/bootstrap';
-import { BsSelectDropdown } from '@ekzo-dev/bootstrap-addons';
+import { BsSelectDropdown } from '@ekzo-dev/bootstrap-addons/select-dropdown';
 import Aurelia, { customElement } from 'aurelia';
+
+import template from './booking.html?raw'; // eslint-disable-line node/no-missing-import -- Vite raw import
 
 @customElement({ name: 'room-booking', template })
 class RoomBooking {

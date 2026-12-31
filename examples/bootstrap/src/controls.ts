@@ -1,0 +1,71 @@
+import 'bootstrap/dist/css/bootstrap.min.css';
+import '@ekzo-dev/bootstrap/styles.css';
+import '@ekzo-dev/bootstrap-addons/styles.css';
+
+import { BootstrapConfiguration, type ISelectOption } from '@ekzo-dev/bootstrap';
+import { BsDurationInput, BsSelectDropdown } from '@ekzo-dev/bootstrap-addons';
+import Aurelia, { customElement } from 'aurelia';
+
+@customElement({
+  name: 'field-sample',
+  template: `<h1>Field lifetimes</h1>
+    <div class="d-flex gap-2">
+      <button type="button" bs-button="outline-primary" click.trigger="load()">Load</button>
+      <button type="button" bs-button="outline-secondary" click.trigger="locked = !locked">Lock</button>
+      <button type="button" bs-button="outline-secondary" click.trigger="visible = !visible">Toggle fields</button>
+    </div>
+    <output>\${chosen ? chosen.id : 'none'}</output>
+    <section if.bind="visible">
+      <bs-select-dropdown label="Area" value.bind="chosen" options.bind="areas" disabled.bind="locked"
+        empty-value.bind="undefined" preserve-missing-selection.bind="true" matcher.bind="sameArea"
+        change.trigger="locked = true" floating-label></bs-select-dropdown>
+      <bs-select floating-label label="Size" value.bind="size" options.bind="sizes"></bs-select>
+      <bs-input type="range" min="0" max="10" label="Volume" value.bind="volume"></bs-input>
+      <bs-checkbox label="Projector" checked.bind="projector"></bs-checkbox>
+      <bs-select-dropdown label="Seats" multiple options.bind="seats" value.bind="selectedSeats"></bs-select-dropdown>
+      <bs-accordion>
+        <bs-accordion-item header="Timing" lazy>
+          <bs-duration-input label="Duration" value.bind="duration"></bs-duration-input>
+        </bs-accordion-item>
+      </bs-accordion>
+    </section>
+    <div bs-dropdown>
+      <button type="button" bs-button bs-dropdown-toggle>Actions</button>
+      <bs-dropdown-menu align="end">
+        <button type="button" bs-dropdown-item click.trigger="drawer.show()">Summary</button>
+      </bs-dropdown-menu>
+    </div>
+    <bs-offcanvas component.ref="drawer" placement="end" title="Summary">
+      Size: \${size}, projector: \${projector}
+    </bs-offcanvas>`,
+})
+class FieldSample {
+  chosen?: { id: number } = { id: 2 };
+  areas: ISelectOption[] = [];
+  locked = false;
+  visible = true;
+  duration = 'PT2H';
+  projector = false;
+  readonly seats = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, text: `Seat ${i + 1}` }));
+  selectedSeats: number[] = [];
+  sizes = [
+    [1, 'Small'],
+    [2, 'Large'],
+  ];
+  size = 1;
+  volume = '4';
+
+  sameArea(a?: { id: number }, b?: { id: number }): boolean {
+    return a?.id === b?.id;
+  }
+
+  load(): void {
+    this.areas = [
+      { value: undefined, text: '' },
+      { value: { id: 1 }, text: 'Garden', group: 'West' },
+      { value: { id: 2 }, text: 'Garden', group: 'East' },
+    ];
+  }
+}
+
+void Aurelia.register(BootstrapConfiguration, BsSelectDropdown, BsDurationInput).app(FieldSample).start();
