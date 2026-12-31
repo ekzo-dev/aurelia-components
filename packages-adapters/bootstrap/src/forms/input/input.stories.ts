@@ -1,4 +1,4 @@
-import { BsInput } from '.';
+import { BsInput } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Forms / Input',

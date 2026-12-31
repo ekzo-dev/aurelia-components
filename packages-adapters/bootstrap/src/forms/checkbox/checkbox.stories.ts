@@ -1,4 +1,4 @@
-import { BsCheckbox } from '.';
+import { BsCheckbox } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Forms / Checkbox',

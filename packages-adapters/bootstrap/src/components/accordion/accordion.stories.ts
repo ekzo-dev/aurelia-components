@@ -1,4 +1,4 @@
-import { BsAccordion } from '.';
+import { BsAccordion } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Accordion',

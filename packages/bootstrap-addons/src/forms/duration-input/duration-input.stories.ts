@@ -1,6 +1,5 @@
 import { BsButton } from '@ekzo-dev/bootstrap';
-
-import { BsDurationInput } from '.';
+import { BsDurationInput } from '@ekzo-dev/bootstrap-addons';
 
 const meta = {
   title: 'Bootstrap Addons / Forms / Duration input',

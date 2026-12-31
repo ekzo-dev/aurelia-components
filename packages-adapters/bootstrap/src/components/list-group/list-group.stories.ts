@@ -1,18 +1,20 @@
-import { BREAKPOINTS } from '../../constants';
+import { BsListGroup } from '@ekzo-dev/bootstrap';
 
-import { BsListGroup } from '.';
+import { BREAKPOINTS } from '../../constants';
 
 const meta = {
   title: 'Bootstrap / Components / List group',
   component: BsListGroup,
   render: () => ({
-    template: `<ul bs-list-group="horizontal.bind: horizontal; flush.bind: flush; numbered.bind: numbered">
+    template: `<div class="contains-inline">
+<ul bs-list-group="horizontal.bind: horizontal; flush.bind: flush; numbered.bind: numbered">
   <li bs-list-group-item="active: true">An item</li>
   <li bs-list-group-item>A second item</li>
   <li bs-list-group-item>A third item</li>
   <li bs-list-group-item>A fourth item</li>
   <li bs-list-group-item="disabled: true">And a fifth one</li>
-</ul>`,
+</ul>
+</div>`,
   }),
   argTypes: {
     horizontal: {

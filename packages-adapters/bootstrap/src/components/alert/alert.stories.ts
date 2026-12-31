@@ -1,4 +1,4 @@
-import { BsAlert } from '.';
+import { BsAlert } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Alert',

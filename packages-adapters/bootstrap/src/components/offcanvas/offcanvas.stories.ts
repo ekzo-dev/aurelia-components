@@ -1,6 +1,6 @@
-import { BREAKPOINTS, PLACEMENTS } from '../../constants';
+import { BsOffcanvas } from '@ekzo-dev/bootstrap';
 
-import { BsOffcanvas } from './offcanvas';
+import { BREAKPOINTS, PLACEMENTS } from '../../constants';
 
 const meta = {
   title: 'Bootstrap / Components / Offcanvas',
@@ -27,7 +27,7 @@ const meta = {
   }),
   parameters: {
     actions: {
-      handles: ['hide.bs.offcanvas', 'hidden.bs.offcanvas', 'show.bs.offcanvas', 'shown.bs.offcanvas'],
+      handles: ['hide.bs.drawer', 'hidden.bs.drawer', 'show.bs.drawer', 'shown.bs.drawer'],
     },
   },
   argTypes: {

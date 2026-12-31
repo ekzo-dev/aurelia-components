@@ -1,4 +1,4 @@
-import { BsInputGroup } from '.';
+import { BsInputGroup } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Forms / Input group',
@@ -6,7 +6,7 @@ const meta = {
   render: () => ({
     template: `<bs-input-group size.bind='size'>
       <bs-input-group-text>Text</bs-input-group-text>
-      <button bs-button="outline-secondary">Button</button>
+      <button type="button" class="input-group-btn" bs-button="outline-secondary">Button</button>
       <bs-input></bs-input>
     </bs-input-group>`,
   }),

@@ -1,8 +1,6 @@
-import 'bootstrap/dist/css/bootstrap-utilities.min.css';
+import { BsToast } from '@ekzo-dev/bootstrap';
 
 import { VARIANTS } from '../../constants';
-
-import { BsToast } from '.';
 
 const meta = {
   title: 'Bootstrap / Components / Toast',

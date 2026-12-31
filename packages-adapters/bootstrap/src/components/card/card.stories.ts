@@ -1,10 +1,8 @@
-import 'bootstrap/dist/css/bootstrap-utilities.min.css';
-import 'bootstrap/dist/css/bootstrap-grid.min.css';
 import './card.stories.css';
 
-import { VARIANTS } from '../../constants';
+import { BsCard } from '@ekzo-dev/bootstrap';
 
-import { BsCard } from '.';
+import { VARIANTS } from '../../constants';
 
 const meta = {
   title: 'Bootstrap / Components / Card',
@@ -125,7 +123,7 @@ export const ImageHorizontal = {
       <bs-card-body class="p-3">
         <h5>Card title</h5>
         <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content. This content is a bit longer.</p>
-        <p class="card-text"><small class="text-muted">Last updated 3 minutes ago</small></p>
+        <p class="card-text"><small class="fg-2">Last updated 3 minutes ago</small></p>
       </bs-card-body>
     </div>
   </div>
@@ -303,7 +301,7 @@ export const CardGroup = {
         <h5>Card title</h5>
         <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content. This content is a bit longer.</p>
       </bs-card-body>
-      <bs-card-footer><small class="text-muted">Last updated 3 minutes ago</small></bs-card-footer>
+      <bs-card-footer><small class="fg-2">Last updated 3 minutes ago</small></bs-card-footer>
     </bs-card>
     <bs-card variant.bind="variant">
       <svg class="bd-placeholder-img card-img-top" width="100%" height="180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder: Image cap" preserveAspectRatio="xMidYMid slice" focusable="false"><title>Placeholder</title><rect width="100%" height="100%" fill="#868e96"></rect><text x="40%" y="50%" fill="#dee2e6" dy=".3em">Image cap</text></svg>
@@ -311,7 +309,7 @@ export const CardGroup = {
         <h5>Card title</h5>
         <p class="card-text">This card has supporting text below as a natural lead-in to additional content.</p>
       </bs-card-body>
-      <bs-card-footer><small class="text-muted">Last updated 3 minutes ago</small></bs-card-footer>
+      <bs-card-footer><small class="fg-2">Last updated 3 minutes ago</small></bs-card-footer>
     </bs-card>
     <bs-card variant.bind="variant">
       <svg class="bd-placeholder-img card-img-top" width="100%" height="180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder: Image cap" preserveAspectRatio="xMidYMid slice" focusable="false"><title>Placeholder</title><rect width="100%" height="100%" fill="#868e96"></rect><text x="40%" y="50%" fill="#dee2e6" dy=".3em">Image cap</text></svg>
@@ -319,7 +317,7 @@ export const CardGroup = {
         <h5>Card title</h5>
         <p class="card-text">This is a wider card with supporting text below as a natural lead-in to additional content. This card has even longer content than the first to show that equal height action.</p>
       </bs-card-body>
-       <bs-card-footer ><small class="text-muted">Last updated 3 minutes ago</small></bs-card-footer>
+       <bs-card-footer ><small class="fg-2">Last updated 3 minutes ago</small></bs-card-footer>
     </bs-card>
 </div>
 `,

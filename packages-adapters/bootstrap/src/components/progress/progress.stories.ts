@@ -1,6 +1,6 @@
-import { VARIANTS } from '../../constants';
+import { BsProgress } from '@ekzo-dev/bootstrap';
 
-import { BsProgress } from '.';
+import { VARIANTS } from '../../constants';
 
 const meta = {
   title: 'Bootstrap / Components / Progress',

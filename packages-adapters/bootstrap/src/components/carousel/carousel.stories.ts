@@ -1,6 +1,6 @@
 import './carousel.stories.scss';
 
-import { BsCarousel } from './carousel';
+import { BsCarousel } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Carousel',

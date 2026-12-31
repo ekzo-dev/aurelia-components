@@ -1,4 +1,4 @@
-import { BsPagination } from '.';
+import { BsPagination } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Pagination',

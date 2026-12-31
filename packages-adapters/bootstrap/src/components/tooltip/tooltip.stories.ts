@@ -1,8 +1,10 @@
 import './tooltip.stories.scss';
 
+import { BsTooltip } from '@ekzo-dev/bootstrap';
+
 import { TOOLTIP_PLACEMENTS, TOOLTIP_TRIGGERS } from '../../constants';
 
-import { BsTooltip } from '.';
+const defaultTrigger = 'hover focus';
 
 const meta = {
   title: 'Bootstrap / Components / Tooltip',
@@ -38,7 +40,7 @@ export const Overview = {
   args: {
     title: 'Default tooltip',
     placement: 'top',
-    trigger: 'hover focus',
+    trigger: defaultTrigger,
     html: false,
   },
 };
@@ -53,7 +55,7 @@ export const HtmlDefaultTooltip = {
   args: {
     title: 'Allow <em><u>HTML</u> <strong>in the</span> tooltip</strong></em>',
     placement: 'top',
-    trigger: 'hover focus',
+    trigger: defaultTrigger,
     html: true,
   },
 };
@@ -68,7 +70,7 @@ export const CustomTooltip = {
   args: {
     title: 'Default tooltip',
     placement: 'top',
-    trigger: 'hover focus',
+    trigger: defaultTrigger,
     template:
       '<div class="tooltip tooltip-example" style="background-color: darkred;" role="tooltip"><div class="tooltip-inner"></div></div>',
   },

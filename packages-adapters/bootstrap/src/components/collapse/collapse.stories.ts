@@ -1,6 +1,4 @@
-import 'bootstrap/dist/css/bootstrap-utilities.min.css';
-
-import { BsCollapse } from './collapse';
+import { BsCollapse } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / Collapse',

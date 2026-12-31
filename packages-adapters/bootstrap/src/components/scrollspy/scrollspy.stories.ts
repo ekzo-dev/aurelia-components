@@ -1,13 +1,11 @@
-import 'bootstrap/dist/css/bootstrap-utilities.min.css';
-
-import { BsScrollspy } from '.';
+import { BsScrollspy } from '@ekzo-dev/bootstrap';
 
 const meta = {
   title: 'Bootstrap / Components / ScrollSpy',
   component: BsScrollspy,
   render: () => ({
     template: `<div>
-<bs-navbar id="navbar-example2" class="px-3 mb-3 bg-light">
+<bs-navbar id="navbar-example2" class="px-3 mb-3 bg-1">
   <a bs-navbar-brand href="#">Navbar</a>
   <bs-nav type="pills">
     <a bs-nav-link href="#scrollspyHeading1">First</a>
@@ -24,7 +22,7 @@ const meta = {
   </bs-nav>
 </bs-navbar>
 
-<div bs-scrollspy="target.bind: target; smoothScroll.bind: smoothScroll" class="bg-light p-3 rounded-2" tabindex="0" style="height: 200px; overflow: auto; margin-top: .5rem;">
+<div bs-scrollspy="target.bind: target; smooth-scroll.bind: smoothScroll" class="bg-1 p-3 rounded-2" tabindex="0" style="height: 200px; overflow: auto; margin-top: .5rem;">
   <h4 id="scrollspyHeading1">First heading</h4>
   <p>This is some placeholder content for the scrollspy page. Note that as you scroll down the page, the appropriate navigation link is highlighted. It's repeated throughout the component example. We keep adding some more example copy here to emphasize the scrolling and highlighting.</p>
   <p>This is some placeholder content for the scrollspy page. Note that as you scroll down the page, the appropriate navigation link is highlighted. It's repeated throughout the component example. We keep adding some more example copy here to emphasize the scrolling and highlighting.</p>
@@ -53,7 +51,7 @@ export default meta;
 
 export const Navbar = {
   args: {
-    target: 'navbar-example2',
+    target: '#navbar-example2',
     smoothScroll: false,
   },
 };
