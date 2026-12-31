@@ -1,8 +1,6 @@
 import template from './duration-input.html';
 
-import './duration-input.scss';
-
-import { BaseField, Size } from '@ekzo-dev/bootstrap';
+import { BaseField, Size } from '@ekzo-dev/bootstrap/fields';
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { Temporal } from '@js-temporal/polyfill';
 import { bindable, BindingMode, customElement } from 'aurelia';

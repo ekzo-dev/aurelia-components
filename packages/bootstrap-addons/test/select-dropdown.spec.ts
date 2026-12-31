@@ -68,15 +68,15 @@ async function mountSelect(configure?: (host: Host) => void) {
 }
 
 function control(appHost: HTMLElement): HTMLInputElement {
-  return appHost.querySelector('input.form-select') as HTMLInputElement;
+  return appHost.querySelector('input[role="combobox"]') as HTMLInputElement;
 }
 
 function menu(appHost: HTMLElement): HTMLElement {
-  return appHost.querySelector('.dropdown-menu') as HTMLElement;
+  return appHost.querySelector('.menu') as HTMLElement;
 }
 
 function items(appHost: HTMLElement): HTMLElement[] {
-  return Array.from(appHost.querySelectorAll('.dropdown-menu .dropdown-item'));
+  return Array.from(appHost.querySelectorAll('.menu .menu-item'));
 }
 
 /** Opens the menu the way a user does, and asserts it really is open. */
@@ -173,6 +173,7 @@ describe('bs-select-dropdown', () => {
     component.dropdown.filter = 'Unassigned';
     await tasksSettled();
     expect(items(appHost)).toHaveLength(1);
+    expect(menu(appHost).querySelector('[role="status"]')).toBeNull();
     expect(items(appHost)[0].classList.contains('active')).toBe(false);
 
     items(appHost)[0].click();
@@ -489,6 +490,27 @@ describe('bs-select-dropdown', () => {
     search.dispatchEvent(new Event('change', { bubbles: true }));
     await tasksSettled();
     expect(fixture.component.value).toBe(before);
+  });
+
+  it('does not publish filtering as a selection change', async () => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.options = Array.from({ length: 11 }, (_, i) => ({ value: i, text: String(i) }));
+      host.value = 0;
+    });
+
+    await open(appHost);
+    const [search] = appHost.querySelectorAll<HTMLInputElement>('input[type="search"]');
+
+    search.value = '10';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    search.dispatchEvent(new Event('change', { bubbles: true }));
+    await tasksSettled();
+    expect(component.changes).toStrictEqual([]);
+    expect(component.value).toBe(0);
+    expect(items(appHost)).toHaveLength(1);
+    items(appHost)[0].click();
+    await tasksSettled();
+    expect(component.changes).toStrictEqual([10]);
   });
 
   it('marks the option of the bound value as active', async () => {
