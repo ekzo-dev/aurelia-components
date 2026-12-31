@@ -1,15 +1,17 @@
 import { createDialogConfiguration, IDialogController, IDialogDom, IDialogDomRenderer } from '@aurelia/dialog';
-import { onResolve } from '@aurelia/kernel';
-import { registerHostNode } from '@aurelia/runtime-html';
-import { Controller, IContainer, IPlatform, noop, queueTask, resolve } from 'aurelia';
+import { noop } from 'aurelia';
+import Dialog from 'bootstrap/js/dist/dialog.js';
 
-import { BsModal, ModalFullscreen, ModalSize } from './modal';
+import { renderDialog } from '../dialog-dom';
+
+import { modalClasses, ModalFullscreen, ModalSize } from './modal';
 
 export type DialogOptionsBootstrapModal = {
   /**
    * Title of the modal
    */
   title?: string;
+  closeLabel?: string;
 
   /**
    * Should modal appear/hide with animation?
@@ -17,13 +19,12 @@ export type DialogOptionsBootstrapModal = {
   animation?: boolean;
 
   /**
-   * Should modal be centered on the screen?
+   * @deprecated Native dialogs are centered by default.
    */
   centered?: boolean;
 
   /**
-   * When modals become too long for the user’s viewport or device, they scroll independent of the page itself.
-   * To change this and make modal scrollable itself set this to true
+   * Scroll only the body, keeping the header in view. By default the whole dialog scrolls.
    */
   scrollable?: boolean;
 
@@ -47,62 +48,25 @@ export type DialogOptionsBootstrapModal = {
    */
   keyboard?: boolean;
 
-  /**
-   * Put the focus on the modal when initialized
-   */
+  /** @deprecated Native modal dialogs always manage focus. */
   focus?: boolean;
 };
 
 export class DialogRendererBootstrapModal implements IDialogDomRenderer<DialogOptionsBootstrapModal> {
-  private readonly platform = resolve(IPlatform);
-  private readonly container = resolve(IContainer);
-
-  public render(host: HTMLElement, requestor: IDialogController, options: DialogOptionsBootstrapModal): IDialogDom {
-    const { platform } = this;
-    let deactivating = false;
-
-    // create dialog host element
-    const modal = platform.document.createElement('bs-modal');
-
-    const onHide = () => {
-      modal.removeEventListener('hide.bs.modal', onHide);
-
-      if (!deactivating) {
-        // call cancel on controller if modal closing is caused by any Bootstrap events
-        void requestor.cancel();
-      }
-    };
-
-    modal.addEventListener('hide.bs.modal', onHide);
-    host.appendChild(modal);
-
-    // create container
-    const container = this.container.createChild();
-
-    registerHostNode(container, modal);
-
-    // activate Bootstrap modal component
-    const dialog = container.invoke(BsModal);
-    const controller = Controller.$el<BsModal>(container, dialog, modal, null);
-
-    Object.assign(dialog, options);
-    void controller.activate(controller, null);
-
-    return {
-      contentHost: modal.querySelector('div.modal-body')!,
-      show: () => dialog.show(),
-      hide: () => {
-        deactivating = true;
-
-        return dialog.hide();
-      },
-      dispose: () => {
-        void onResolve(controller.deactivate(controller, null), () => {
-          // remove element next tick to allow Bootstrap finish it's logic
-          queueTask(() => modal.remove());
-        });
-      },
-    };
+  render(host: HTMLElement, requestor: IDialogController, options: DialogOptionsBootstrapModal = {}): IDialogDom {
+    return renderDialog(
+      host,
+      requestor,
+      'dialog',
+      modalClasses(options),
+      options.title,
+      options.closeLabel ?? 'Close',
+      (root) =>
+        new Dialog(root, {
+          backdrop: options.backdrop ?? true,
+          keyboard: options.keyboard ?? true,
+        })
+    );
   }
 }
 

@@ -1,10 +1,8 @@
 import template from './offcanvas.html';
 
-import './offcanvas.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
-import { bindable, customElement, ICustomElementViewModel, observable, resolve } from 'aurelia';
-import { Offcanvas } from 'bootstrap';
+import { bindable, customElement, ICustomElementViewModel } from 'aurelia';
+import Drawer from 'bootstrap/js/dist/drawer.js';
 
 import { Breakpoint } from '../../types';
 import { coerceBooleanOrString } from '../../utils';
@@ -12,15 +10,18 @@ import { BsCloseButton } from '../close-button';
 
 export type OffcanvasPlacement = 'start' | 'end' | 'top' | 'bottom';
 
-const SHOW_EVENT = 'show.bs.offcanvas';
-const HIDE_EVENT = 'hide.bs.offcanvas';
+export function drawerClasses(options: { responsive?: Breakpoint; placement?: OffcanvasPlacement }): string {
+  const prefix = options.responsive ? options.responsive.replace('xxl', '2xl') + ':' : '';
+
+  return prefix + 'drawer drawer-' + (options.placement ?? 'start');
+}
 
 @customElement({
   name: 'bs-offcanvas',
   template,
   dependencies: [BsCloseButton],
 })
-export class BsOffcanvas implements ICustomElementViewModel, Offcanvas.Options {
+export class BsOffcanvas implements ICustomElementViewModel {
   @bindable()
   title?: string;
 
@@ -39,87 +40,39 @@ export class BsOffcanvas implements ICustomElementViewModel, Offcanvas.Options {
   @bindable()
   placement?: OffcanvasPlacement = 'start';
 
-  @observable()
-  private opened: boolean = false;
+  @bindable() closeLabel = 'Close';
+  private root!: HTMLDialogElement;
+  private instance?: Drawer;
 
-  private offcanvas?: Offcanvas;
-
-  private readonly element: HTMLElement = resolve(HTMLElement);
-
-  attaching() {
-    this.createOffcanvas();
-  }
-
-  detaching() {
-    this.destroyOffcanvas();
-  }
-
-  propertyChanged(name: keyof this): void {
-    switch (name) {
-      case 'backdrop':
-
-      case 'static':
-
-      case 'keyboard':
-
-      case 'scroll':
-        this.destroyOffcanvas();
-        this.createOffcanvas();
-    }
+  get classes(): string {
+    return drawerClasses(this);
   }
 
   show(): Promise<void> {
-    return this.waitAnimation(true);
+    if (!this.root?.isConnected) return Promise.resolve();
+
+    if (!this.root.open) {
+      this.instance?.dispose();
+      this.instance = new Drawer(this.root, {
+        backdrop: this.backdrop,
+        keyboard: this.keyboard,
+        scroll: this.scroll,
+      });
+    }
+
+    return this.instance?.show() ?? Promise.resolve();
   }
 
   hide(): Promise<void> {
-    return this.waitAnimation(false);
+    return this.instance?.hide() ?? Promise.resolve();
   }
 
   toggle(): Promise<void> {
-    return this.waitAnimation(!this.opened);
+    return this.root?.open ? this.hide() : this.show();
   }
 
-  handleEvent(event: Event): void {
-    this.opened = event.type === SHOW_EVENT;
-  }
-
-  private waitAnimation(show: boolean): Promise<void> {
-    return new Promise<void>((resolve) => {
-      if (show === this.opened) {
-        return resolve();
-      }
-
-      const event = `${show ? 'shown' : 'hidden'}.bs.offcanvas`;
-
-      const listener = () => {
-        this.element.removeEventListener(event, listener);
-        resolve();
-      };
-
-      this.element.addEventListener(event, listener);
-      this.offcanvas?.[show ? 'show' : 'hide']();
-    });
-  }
-
-  private createOffcanvas(): void {
-    const { element } = this;
-
-    this.offcanvas = new Offcanvas(element, {
-      backdrop: this.backdrop,
-      scroll: this.scroll,
-      keyboard: this.keyboard,
-    });
-
-    element.addEventListener(SHOW_EVENT, this);
-    element.addEventListener(HIDE_EVENT, this);
-  }
-
-  private destroyOffcanvas(): void {
-    this.offcanvas?.dispose();
-    this.offcanvas = undefined;
-
-    this.element.removeEventListener(SHOW_EVENT, this);
-    this.element.removeEventListener(HIDE_EVENT, this);
+  detaching(): void {
+    this.instance?.dispose();
+    this.instance = undefined;
   }
 }
