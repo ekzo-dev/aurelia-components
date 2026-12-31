@@ -1,5 +1,3 @@
-import './dropdown.scss';
-
 import { bindable, customAttribute } from 'aurelia';
 
 import { TOGGLE } from '../../constants';
@@ -17,19 +15,21 @@ export class BsDropdownToggle extends BaseAttribute {
 
   attaching() {
     super.attaching();
-    this.element.setAttribute(TOGGLE, 'dropdown');
+    this.element.setAttribute(TOGGLE, 'menu');
+    this.element.setAttribute('aria-expanded', 'false');
   }
 
   detaching() {
     super.detaching();
     this.element.removeAttribute(TOGGLE);
+    this.element.removeAttribute('aria-expanded');
   }
 
   propertyChanged(name: keyof this, newValue: boolean): void {
-    this.setClass(`dropdown-toggle${name === 'split' ? '-split' : ''}`, newValue);
+    this.setClass(`menu-toggle${name === 'split' ? '-split' : ''}`, newValue);
   }
 
   get classes(): string[] {
-    return [this.arrow ? 'dropdown-toggle' : '', this.split ? 'dropdown-toggle-split' : ''].filter(Boolean);
+    return [this.arrow ? 'menu-toggle' : '', this.split ? 'menu-toggle-split' : ''].filter(Boolean);
   }
 }

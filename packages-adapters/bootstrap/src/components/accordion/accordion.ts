@@ -1,12 +1,9 @@
 import template from './accordion.html';
 
-import './accordion.scss';
-
 import type { BsAccordionItem } from '.';
 
-import { watch } from '@aurelia/runtime-html';
 import { coerceBoolean } from '@ekzo-dev/toolkit';
-import { bindable, children, customElement, ICustomElementViewModel } from 'aurelia';
+import { bindable, children, customElement, ICustomElementViewModel, watch } from 'aurelia';
 
 @customElement({
   name: 'bs-accordion',

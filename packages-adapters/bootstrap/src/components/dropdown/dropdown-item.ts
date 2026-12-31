@@ -1,5 +1,3 @@
-import './dropdown.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
 
@@ -29,6 +27,6 @@ export class BsDropdownItem extends BaseAttribute {
   }
 
   get classes(): string[] {
-    return [`dropdown-${this.type === 'text' ? 'item-text' : this.type}`, this.active ? 'active' : ''].filter(Boolean);
+    return [`menu-${this.type}`, this.active ? 'active' : ''].filter(Boolean);
   }
 }

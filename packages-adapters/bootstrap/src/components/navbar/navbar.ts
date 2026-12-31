@@ -1,11 +1,10 @@
 import template from './navbar.html';
 
-import './navbar.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel } from 'aurelia';
 
 import { Breakpoint } from '../../types';
+import { responsiveClass } from '../../variants';
 
 export type NavbarExpand = Breakpoint | 'always';
 
@@ -21,14 +20,6 @@ export class BsNavbar implements ICustomElementViewModel {
   dark: boolean = false;
 
   get classes(): string {
-    const { expand } = this;
-
-    return [
-      'navbar',
-      this.dark ? 'navbar-dark' : false,
-      expand ? `navbar-expand${expand !== 'always' ? `-${expand}` : ''}` : false,
-    ]
-      .filter(Boolean)
-      .join(' ');
+    return ['navbar', responsiveClass('navbar-expand', this.expand)].filter(Boolean).join(' ');
   }
 }

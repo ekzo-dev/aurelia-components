@@ -1,11 +1,12 @@
-<template class="accordion-item">
-  <h2 class="accordion-header">
+<template class="accordion-item" open.bind="collapsed ? null : '' & attr">
+  <h2>
     <button
-      class="accordion-button ${collapsed ? 'collapsed' : ''}"
+      aria-expanded.bind="!collapsed & attr"
+      class="accordion-header ${collapsed ? 'collapsed' : ''}"
       type="button"
       click.trigger="() => onHeaderClick()"
     >
-      <au-slot name="header">${header}</au-slot>
+      <au-slot name="header">${header}</au-slot><span class="accordion-icon" aria-hidden="true"></span>
     </button>
   </h2>
   <div if.bind="render" bs-collapse.bind="collapsed" class="accordion-collapse">

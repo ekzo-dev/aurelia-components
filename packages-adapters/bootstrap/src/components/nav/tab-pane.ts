@@ -1,8 +1,6 @@
-import './nav.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
-import { Tab } from 'bootstrap';
+import Tab from 'bootstrap/js/dist/tab.js';
 
 import { TOGGLE } from '../../constants';
 import { BaseAttribute } from '../base-attribute';
@@ -35,19 +33,19 @@ export class BsTabPane extends BaseAttribute {
   }
 
   fadeChanged(newValue: boolean) {
-    this.setClass('fade', newValue);
+    this.setClass('tab-pane-instant', !newValue);
   }
 
   show() {
-    Tab.getInstance(this.tab!)?.show();
+    if (this.tab) void Tab.getOrCreateInstance(this.tab).show();
   }
 
   get classes(): string[] {
-    return ['tab-pane', this.fade ? 'fade' : ''].filter(Boolean);
+    return ['tab-pane', this.fade ? '' : 'tab-pane-instant'].filter(Boolean);
   }
 
   private createTab() {
-    const tab = document.getElementById(this.for);
+    const tab = this.element.ownerDocument.getElementById(this.for);
 
     if (tab) {
       tab.setAttribute(TOGGLE, 'tab');
@@ -65,7 +63,7 @@ export class BsTabPane extends BaseAttribute {
 
   private destroyTab() {
     this.tab?.removeAttribute(TOGGLE);
-    Tab.getInstance(this.tab!)?.dispose();
+    if (this.tab) Tab.getInstance(this.tab)?.dispose();
     this.tab = undefined;
   }
 }

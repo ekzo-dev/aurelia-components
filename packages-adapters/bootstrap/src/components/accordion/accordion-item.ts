@@ -1,7 +1,5 @@
 import template from './accordion-item.html';
 
-import './accordion.scss';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, BindingMode, customElement, ICustomElementViewModel } from 'aurelia';
 
@@ -25,12 +23,16 @@ export class BsAccordionItem implements ICustomElementViewModel {
   render: boolean = true;
 
   binding() {
-    this.render = !this.lazy;
+    this.render = !this.lazy || !this.collapsed;
+  }
+
+  collapsedChanged(value: boolean): void {
+    if (!value) this.render = true;
   }
 
   lazyChanged() {
     if (!this.render) {
-      this.render = !this.lazy;
+      this.render = !this.lazy || !this.collapsed;
     }
   }
 

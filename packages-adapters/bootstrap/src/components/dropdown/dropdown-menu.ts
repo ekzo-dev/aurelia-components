@@ -1,107 +1,98 @@
 import template from './dropdown-menu.html';
 
-import './dropdown.scss';
-
-import type { Boundary, Options, Rect } from '@popperjs/core';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel, resolve } from 'aurelia';
-import { Dropdown, type Tooltip } from 'bootstrap';
+import Menu, { type MenuConfig } from 'bootstrap/js/dist/menu.js';
 
 export type DropdownAlign = 'end' | 'sm-start' | 'md-start' | 'lg-start' | 'xl-start' | 'xxl-start';
 
-@customElement({
-  name: 'bs-dropdown-menu',
-  template,
-})
-export class BsDropdownMenu implements ICustomElementViewModel, Dropdown.Options {
-  @bindable()
-  autoClose: boolean | 'inside' | 'outside' = true;
+@customElement({ name: 'bs-dropdown-menu', template })
+export class BsDropdownMenu implements ICustomElementViewModel {
+  @bindable() autoClose: MenuConfig['autoClose'] = true;
+  @bindable() boundary: MenuConfig['boundary'] = 'clippingParents';
+  @bindable() display: 'dynamic' | 'static' = 'dynamic';
+  @bindable() offset: MenuConfig['offset'] = [0, 2];
+  @bindable() reference: MenuConfig['reference'] = 'toggle';
+  @bindable() floatingConfig: MenuConfig['floatingConfig'] = null;
+  @bindable() container: MenuConfig['container'] = false;
+  @bindable() placement?: string;
+  @bindable() strategy?: 'absolute' | 'fixed';
+  @bindable() align?: DropdownAlign;
+  @bindable() trigger?: HTMLElement;
+  @bindable(coerceBoolean) dark = false;
 
-  @bindable()
-  boundary: Boundary | Element = 'clippingParents';
+  /** @deprecated Only the old positioning strategy is portable. Use strategy instead. */
+  @bindable() popperConfig?: { strategy?: string } | (() => { strategy?: string });
 
-  @bindable()
-  display: 'dynamic' | 'static' = 'dynamic';
+  private readonly element = resolve(HTMLElement);
+  private menu?: Menu;
 
-  @bindable()
-  offset: Dropdown.Offset | string | Dropdown.OffsetFunction = [0, 2];
-
-  @bindable()
-  popperConfig: Partial<Options> | Tooltip.PopperConfigFunction | null = null;
-
-  @bindable()
-  reference: 'toggle' | 'parent' | Element | Rect = 'toggle';
-
-  @bindable(coerceBoolean)
-  dark: boolean = false;
-
-  @bindable()
-  align?: DropdownAlign;
-
-  private dropdown?: Dropdown;
-
-  constructor(private readonly element: HTMLElement = resolve(HTMLElement)) {}
-
-  attached() {
-    this.#createDropdown();
+  attached(): void {
+    this.connect();
   }
 
-  detaching() {
-    this.#destroyDropdown();
+  detaching(): void {
+    this.disconnect();
   }
 
-  propertyChanged(name: keyof this) {
-    switch (name) {
-      case 'autoClose':
-
-      case 'boundary':
-
-      case 'display':
-
-      case 'reference':
-
-      case 'offset':
-
-      case 'popperConfig':
-        this.#destroyDropdown();
-        this.#createDropdown();
-    }
+  propertyChanged(key: keyof this): void {
+    if (!this.menu || key === 'dark') return;
+    this.disconnect();
+    this.connect();
   }
 
-  show(): void {
-    this.dropdown?.show();
+  show(): Promise<void> {
+    return this.menu?.show() ?? Promise.resolve();
   }
 
-  hide(): void {
-    this.dropdown?.hide();
+  hide(): Promise<void> {
+    return this.menu?.hide() ?? Promise.resolve();
   }
 
-  toggle(): void {
-    this.dropdown?.toggle();
+  toggle(): Promise<void> {
+    return this.menu?.toggle() ?? Promise.resolve();
   }
 
   update(): void {
-    this.dropdown?.update();
+    this.menu?.update();
   }
 
-  #createDropdown() {
-    // try to find toggle element and connect to it
-    const selector = '[data-bs-toggle="dropdown"]:not(.disabled):not(:disabled)';
-    const toggle = this.element.parentElement?.querySelector(selector);
+  private connect(): void {
+    const parent = this.element.parentElement;
+    // A disabled trigger still owns this menu when it is re-enabled.
+    const trigger = this.trigger ?? parent?.querySelector<HTMLElement>(':scope > [data-bs-toggle="menu"]');
 
-    this.dropdown = new Dropdown(toggle || this.element, {
+    if (!trigger || !parent) throw new Error('bs-dropdown-menu requires a sibling bs-dropdown-toggle or trigger.bind');
+
+    const old = typeof this.popperConfig === 'function' ? this.popperConfig() : this.popperConfig;
+    const strategy = this.strategy ?? old?.strategy ?? (parent.closest('dialog, .popover-body') ? 'fixed' : 'absolute');
+    const direction = parent.closest<HTMLElement>('[data-menu-side]');
+    const side = direction?.dataset.menuSide ?? 'bottom';
+    const align = this.align;
+    const placement = align?.endsWith('-start')
+      ? side + '-end ' + align.split('-')[0].replace('xxl', '2xl') + ':' + side + '-start'
+      : side + (direction?.hasAttribute('data-menu-center') ? '' : align === 'end' ? '-end' : '-start');
+
+    this.menu = new Menu(trigger, {
+      menu: this.element,
       autoClose: this.autoClose,
       boundary: this.boundary,
+      container: this.container,
       display: this.display,
       offset: this.offset,
-      popperConfig: this.popperConfig,
+      placement: this.placement ?? placement,
       reference: this.reference,
+      strategy,
+      floatingConfig: this.floatingConfig,
     });
   }
 
-  #destroyDropdown() {
-    this.dropdown?.dispose();
-    this.dropdown = undefined;
+  private disconnect(): void {
+    if (!this.menu) return;
+    // hide synchronously resets the trigger and aria-expanded; dispose releases
+    // observer subscriptions, restores moved content and cancels pending work.
+    void this.menu.hide();
+    this.menu.dispose();
+    this.menu = undefined;
   }
 }

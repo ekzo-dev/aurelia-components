@@ -1,5 +1,13 @@
-<button class="navbar-toggler" type="button" data-bs-target.bind="target & attr" data-bs-toggle="collapse">
+<button
+  class="btn-icon navbar-toggler"
+  type="button"
+  data-bs-target.bind="target & attr"
+  data-bs-toggle="collapse"
+  aria-controls.bind="controls & attr"
+  aria-expanded="false"
+>
   <au-slot>
-    <span class="navbar-toggler-icon"></span>
+    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">${label}</span>
   </au-slot>
 </button>
