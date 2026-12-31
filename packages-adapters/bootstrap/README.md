@@ -29,5 +29,3 @@ For a working Vite setup, run `npm run example:bootstrap` from the root of
 revision. See `examples/bootstrap/` for the configuration and TypeScript
 declarations. The example also uses the optional `@ekzo-dev/bootstrap-addons`
 package for a typed dropdown.
-
-[MIT license](LICENSE).

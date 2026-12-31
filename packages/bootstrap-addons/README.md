@@ -34,4 +34,6 @@ For the standalone Vite app, run `npm run example:bootstrap` from the root of
 [Aurelia Components](https://github.com/ekzo-dev/aurelia-components) at this
 revision. The app and its browser checks are in `examples/bootstrap/`.
 
-MIT © [Ekzo](https://github.com/ekzo-dev). See [LICENSE](LICENSE).
+## License
+
+MIT © [Ekzo](https://github.com/ekzo-dev)
