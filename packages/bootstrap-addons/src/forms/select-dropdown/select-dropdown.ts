@@ -14,6 +14,7 @@ import {
   BsSelect,
   ISelectOption,
 } from '@ekzo-dev/bootstrap';
+import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel, queueTask } from 'aurelia';
 
 import { Filter } from './filter';
@@ -26,6 +27,9 @@ import { Filter } from './filter';
 export class BsSelectDropdown extends BsSelect implements ICustomElementViewModel {
   @bindable()
   emptyValue?: unknown = null;
+
+  @bindable(coerceBoolean)
+  preserveMissingSelection: boolean = false;
 
   filter: string = '';
 
@@ -144,6 +148,18 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
     this.selectOption(this.multiple ? { value: [], text: '' } : this.emptyOption);
   }
 
+  private _queueValueUpdate(option?: ISelectOption): void {
+    const foundValue = option?.value;
+    const shouldUpdate = () => option !== undefined || !this.preserveMissingSelection;
+
+    if (!shouldUpdate()) return;
+
+    queueTask(() => {
+      // The binding can opt in after a reset has been queued.
+      if (shouldUpdate()) this.value = foundValue;
+    });
+  }
+
   #dispatchEvents() {
     const change = new Event('change', { bubbles: true });
     const input = new Event('input', { bubbles: true });
@@ -191,12 +207,7 @@ export class BsSelectDropdown extends BsSelect implements ICustomElementViewMode
       // @ts-ignore
       isEntries && option !== undefined ? { value: option[0], text: option[1] as string } : (option as ISelectOption);
 
-    // update value next tick
-    const foundValue = option?.value;
-
-    if (foundValue !== value) {
-      queueTask(() => (this.value = foundValue));
-    }
+    if (option?.value !== value) this._queueValueUpdate(option);
 
     // update empty option next tick
     // TODO: investigate if next tick is still needed

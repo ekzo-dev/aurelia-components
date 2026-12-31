@@ -1,4 +1,4 @@
-import { tasksSettled } from '@aurelia/runtime';
+import { ProxyObservable, tasksSettled } from '@aurelia/runtime';
 import { BootstrapConfiguration } from '@ekzo-dev/bootstrap';
 import { valueConverter } from 'aurelia';
 
@@ -16,6 +16,10 @@ class Host {
   disabled: boolean = false;
 
   multiple: boolean = false;
+
+  preserveMissingSelection: boolean = false;
+
+  dropdown!: BsSelectDropdown;
 
   matcher?: BsSelectDropdown['matcher'];
 
@@ -42,9 +46,11 @@ async function mountSelect(configure?: (host: Host) => void) {
 
   const fixture = createFixture(
     `<bs-select-dropdown
+      component.ref="dropdown"
       value.bind="value"
       options.bind="options"
       multiple.bind="multiple"
+      preserve-missing-selection.bind="preserveMissingSelection"
       matcher.bind="matcher"
       disabled.bind="disabled"
       change.trigger="onChange()"
@@ -91,6 +97,70 @@ describe('bs-select-dropdown', () => {
 
     expect(control(fixture.appHost).value).toBe('Bravo');
     expect(items(fixture.appHost).map((item) => item.textContent.trim())).toStrictEqual(['Alpha', 'Bravo', 'Charlie']);
+  });
+
+  it('clears an unmatched single value by default', async () => {
+    const { component } = await mountSelect((host) => {
+      host.options = [];
+    });
+
+    expect(component.value).toBeUndefined();
+  });
+
+  it('keeps a missing value until a matching option supplies its value and label', async () => {
+    const saved = { id: 0, name: 'Old' };
+    const current = { id: 0, name: 'New' };
+    const { component, appHost } = await mountSelect((host) => {
+      host.preserveMissingSelection = true;
+      host.value = saved;
+      host.options = [];
+      host.matcher = (a, b) => (a as typeof saved).id === (b as typeof saved).id;
+    });
+
+    expect(component.value).toBe(saved);
+    expect(control(appHost).value).toBe('');
+
+    component.options = [{ value: current, text: 'Current option' }];
+    await tasksSettled();
+    expect(ProxyObservable.unwrap(component.value)).toBe(current);
+    expect(control(appHost).value).toBe('Current option');
+    expect(component.changes).toStrictEqual([]);
+  });
+
+  it('honors an opt-in after a missing-value reset has been queued', async () => {
+    const { component } = await mountSelect();
+
+    component.dropdown.value = 'late';
+    expect(component.dropdown.selectedOption).toBeUndefined();
+    component.preserveMissingSelection = true;
+    await tasksSettled();
+    expect(component.value).toBe('late');
+
+    component.preserveMissingSelection = false;
+    await tasksSettled();
+    expect(component.value).toBeUndefined();
+  });
+
+  it('still lets the user pick and clear when preserving a missing selection', async () => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.preserveMissingSelection = true;
+      host.options = [
+        { value: null, text: 'None' },
+        { value: 'a', text: 'Alpha' },
+      ];
+    });
+
+    await open(appHost);
+    items(appHost)[0].click();
+    await tasksSettled();
+    expect(component.value).toBe('a');
+
+    const [clear] = appHost.querySelectorAll<HTMLButtonElement>('.btn-close');
+
+    clear.click();
+    await tasksSettled();
+    expect(component.value).toBeNull();
+    expect(component.changes).toStrictEqual(['a', null]);
   });
 
   it('uses the matcher for multi-select labels in selection order', async () => {
