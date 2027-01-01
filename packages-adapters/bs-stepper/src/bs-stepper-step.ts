@@ -5,6 +5,7 @@ import { bindable, CustomElement, customElement, ICustomElementViewModel, resolv
 
 import { type BsStepper } from './index';
 
+/** @deprecated Render a .stepper-item in a Bootstrap 6 progress list instead. */
 @customElement({
   name: 'bs-stepper-step',
   template,

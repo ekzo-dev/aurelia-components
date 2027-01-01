@@ -1,5 +1,3 @@
-import template from './input.html';
-
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, BindingMode, customElement } from 'aurelia';
 
@@ -7,13 +5,18 @@ import { Size } from '../../types';
 import { uniqueId } from '../../utils';
 import { BaseField } from '../base-field';
 
+import { plain } from './templates';
+
 type HTMLInputBase = Partial<Omit<HTMLInputElement, 'form' | 'autocomplete'> & { form: string; autocomplete: string }>;
 
 @customElement({
   name: 'bs-input',
-  template,
+  template: plain,
 })
 export class BsInput extends BaseField implements HTMLInputBase {
+  @bindable()
+  ariaLabel?: string;
+
   @bindable()
   type: string = 'text';
 
@@ -80,13 +83,16 @@ export class BsInput extends BaseField implements HTMLInputBase {
   }
 
   get classes(): string {
-    return [
-      this.type === 'range' ? 'form-range-input' : `form-control${this.readonly ? '-plaintext' : ''}`,
-      this.bsSize ? `form-control-${this.bsSize}` : null,
-      this.valid === true ? 'is-valid' : null,
-      this.valid === false ? 'is-invalid' : null,
-    ]
-      .filter(Boolean)
-      .join(' ');
+    return [this.shellClasses, this.validityClass].filter(Boolean).join(' ');
+  }
+
+  get shellClasses(): string {
+    const base = this.type === 'range' ? 'form-range-input' : `form-control${this.readonly ? '-plaintext' : ''}`;
+
+    return this.bsSize ? `${base} form-control-${this.bsSize}` : base;
+  }
+
+  protected get validityClass(): string {
+    return this.valid === false ? 'is-invalid' : this.valid === true ? 'is-valid' : '';
   }
 }

@@ -25,6 +25,7 @@ const meta = {
       autocomplete.bind='autocomplete'
       name.bind='name'
       label.bind='label'
+      aria-label.bind='ariaLabel'
       title.bind='title'
       required.bind='required'
       valid.bind='valid'
@@ -82,6 +83,7 @@ const meta = {
     // BaseField properties
     name: { control: 'text' },
     label: { control: 'text' },
+    ariaLabel: { control: 'text', description: 'Accessible name when there is no visible label.' },
     title: { control: 'text' },
     disabled: { control: 'boolean' },
     required: { control: 'boolean' },

@@ -31,6 +31,20 @@ the installed copy is a snapshot.
   adapter and Addons ship JavaScript, declarations and stylesheets.
   Import Bootstrap's base CSS once, followed by those two stylesheets.
 
+## Try Form Adorn
+
+Open `/fields.html` and scroll to **Compare rooms**. Enter `Library` in
+the first field. Select a few characters and press F2. Only the first
+icon changes color; the selection stays in place. Press F2 to switch back.
+Tab from the second field to **Swap rooms**. Swapping edits the inputs;
+**Compare** updates the last comparison. Empty a required field and try
+again to see why it wasn't accepted.
+
+[AdornExample](src/adorn.ts) uses `BsAdornedInput` from the fields entry
+point, a decorative SVG, a separate button and a unit in the label.
+It doesn't create its own application or require a custom stylesheet.
+See the [browser checks](tests/adorn.spec.mjs) for keyboard and RTL use.
+
 ## Other examples
 
 Follow the links below the booking form:
