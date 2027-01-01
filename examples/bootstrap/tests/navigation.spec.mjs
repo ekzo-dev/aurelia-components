@@ -100,6 +100,28 @@ test('one Collapse owns the compact choice through closed and open resizes', asy
   await expect(page.locator('#details')).toBeHidden();
 });
 
+test('cached navigation restores the initial panel and toggle state on each attachment', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 640 });
+  const tools = page.getByRole('button', { name: 'Toggle tools' });
+  const visible = page.getByLabel('Show navigation examples');
+  await opener(page).click();
+  await tools.click();
+  await settle(page);
+  await expect(opener(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(tools).toHaveAttribute('aria-expanded', 'false');
+
+  await visible.uncheck();
+  await expect(page.locator('#primary, #tools')).toHaveCount(0);
+  await visible.check();
+  await expect(page.locator('#primary')).toBeHidden();
+  await expect(opener(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#tools')).toBeVisible();
+  await expect(tools).toHaveAttribute('aria-expanded', 'true');
+  await opener(page).press('Enter');
+  await expect(opener(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(account(page)).toBeVisible();
+});
+
 for (const width of widths) {
   test('projected links and account remain operable at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 640 });
@@ -206,4 +228,65 @@ test('short compact navigation can be traversed without a pointer', async ({ pag
   await settle(page);
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Details' })).toBeFocused();
+});
+
+test('late mounted tabs are keyboard-ready and leave ordinary links alone', async ({ page }) => {
+  const details = page.getByRole('button', { name: 'Booking sections' });
+  const tab = (name) => page.getByRole('tab', { name });
+  await details.click();
+  await expect(link(page, 'Calendar')).toHaveAttribute('href', '#calendar');
+  await expect(page.getByRole('tablist', { name: 'Booking details' })).toHaveClass(/\bnav-tabs\b/);
+  await expect(tab('Summary')).toHaveAttribute('aria-controls', 'summary-panel');
+  await expect(tab('Notes')).toHaveAttribute('aria-controls', 'notes-pane');
+  await expect(page.getByRole('tabpanel', { name: 'Summary' })).toBeVisible();
+  await expect(tab('Guests')).toBeDisabled();
+  await expect(tab('Billing')).toBeDisabled();
+  await tab('Summary').press('ArrowRight');
+  await expect(tab('Notes')).toBeFocused();
+  await expect(page.getByRole('tabpanel', { name: 'Notes' })).toBeVisible();
+  await page.getByLabel('Read only').uncheck();
+  await tab('Billing').click();
+  await expect(page.getByRole('tabpanel', { name: 'Billing' })).toBeVisible();
+  await details.click();
+  await details.click();
+  await expect(page.getByRole('tabpanel')).toHaveCount(1);
+  await expect(page.getByRole('tabpanel', { name: 'Summary' })).toBeVisible();
+  await expect(tab('Summary')).toHaveJSProperty('tabIndex', 0);
+});
+
+test('menu bindings respect disabled buttons and follow direction changes through a portal', async ({ page }) => {
+  const trigger = page.getByRole('button', { name: 'Booking actions' });
+  const menu = page.locator('body > bs-dropdown-menu');
+  await trigger.press('ArrowDown');
+  await expect(menu).toHaveAttribute('data-bs-placement', 'bottom-start');
+  await expect(page.getByRole('button', { name: 'Add guest' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Clear guests' })).toBeDisabled();
+  await expect(page.getByRole('link', { name: 'View booking' })).toBeFocused();
+  await page.getByLabel('Read only').uncheck();
+  await expect(page.getByRole('button', { name: 'Clear guests' })).toBeEnabled();
+  // Cancel an ordinary hide; replacing the menu must still retire this instance.
+  await trigger.evaluate((el) =>
+    el.addEventListener('hide.bs.menu', (event) => event.preventDefault(), { once: true })
+  );
+  await page.getByLabel('Open above').check();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toHaveCount(0);
+  await trigger.press('ArrowDown');
+  await expect(menu).toHaveAttribute('data-bs-placement', 'top-start');
+  await expect(page.getByRole('button', { name: 'Add guest' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Guests: 1')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(menu).toHaveCount(0);
+});
+
+test('grouped disclosures honor their parent on the first click', async ({ page }) => {
+  await page.getByRole('button', { name: 'Arrival', exact: true }).click();
+  await settle(page);
+  await expect(page.locator('#arrival')).toBeVisible();
+  await page.getByRole('button', { name: 'Departure', exact: true }).click();
+  await settle(page);
+  await expect(page.locator('#departure')).toBeVisible();
+  await expect(page.locator('#arrival')).toBeHidden();
 });

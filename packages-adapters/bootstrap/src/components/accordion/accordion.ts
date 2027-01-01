@@ -9,6 +9,10 @@ import { bindable, children, customElement, ICustomElementViewModel, watch } fro
   name: 'bs-accordion',
   template,
 })
+@watch(
+  (self: BsAccordion) => (self.alwaysOpen ? [] : self.items.map((item) => item.collapsed)),
+  (current, previous, self) => self.itemExpanded(current, previous)
+)
 export class BsAccordion implements ICustomElementViewModel {
   @bindable(coerceBoolean)
   flush: boolean = false;
@@ -16,15 +20,13 @@ export class BsAccordion implements ICustomElementViewModel {
   @bindable(coerceBoolean)
   alwaysOpen: boolean = false;
 
-  @children({
-    filter: (el: HTMLElement) => el.tagName === 'BS-ACCORDION-ITEM',
-  })
+  @children('bs-accordion-item')
   items!: BsAccordionItem[];
 
-  // @ts-ignore
-  @watch((self: BsAccordion) => self.items.map((item) => item.collapsed))
   itemExpanded(newValue: boolean[], oldValue: boolean[]) {
-    if (this.alwaysOpen || oldValue.length === 0) return;
+    // On first bind or leaving always-open mode, keep the current panels
+    // until the user opens a different one.
+    if (oldValue.length === 0) return;
 
     const expanded = newValue.findIndex((v, i) => !v && v !== oldValue[i]);
 

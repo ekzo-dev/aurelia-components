@@ -2,7 +2,10 @@ import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
 import Collapse from 'bootstrap/js/dist/collapse.js';
 
+import { isControllerActive } from '../../utils';
 import { BaseAttribute } from '../base-attribute';
+
+const horizontalClass = 'collapse-horizontal';
 
 @customAttribute({
   name: 'bs-collapse',
@@ -18,41 +21,60 @@ export class BsCollapse extends BaseAttribute {
   @bindable()
   parent?: string | Element;
 
-  @bindable()
+  @bindable(coerceBoolean)
   toggle: boolean = false;
+
+  #transition?: Collapse;
 
   attaching() {
     super.attaching();
 
-    // add initial open class
-    if (!this.collapsed) {
-      this.element.classList.add('show');
-    }
-
-    if (this.toggle) void this.#createCollapse().toggle();
+    this.element.classList.toggle('show', !this.collapsed);
   }
 
   attached() {
     if (this.element.parentElement?.parentElement?.nodeName === 'BS-NAVBAR') {
       this.element.classList.add('navbar-collapse');
-      // An initially open disclosure needs true aria-expanded before the
-      // first click. Bootstrap initializes associated triggers from .show.
-      if (!this.collapsed) this.#createCollapse();
     }
+
+    // Let the first click initialize ordinary closed panels. Grouped panels
+    // need their parent configuration first, and open panels need trigger ARIA.
+    if (this.toggle) void this.#createCollapse().toggle();
+    else if (this.parent || !this.collapsed) this.#createCollapse();
   }
 
-  detaching() {
-    super.detaching();
+  override detaching(): void {
+    // A parent can delay removal. Retire the plugin now, but keep the
+    // live classes: removing .collapse would expose a closed panel.
     this.#destroyCollapse();
   }
 
-  collapsedChanged() {
-    const collapse = this.#createCollapse();
+  override unbinding(): void {
+    super.unbinding();
+    this.element.classList.remove('collapse', horizontalClass, 'show', 'navbar-collapse');
+  }
 
-    void (this.collapsed ? collapse.hide() : collapse.show());
+  horizontalChanged(value: boolean): void {
+    if (isControllerActive(this)) this.setClass(horizontalClass, value);
+  }
+
+  collapsedChanged() {
+    // Bootstrap ignores commands during a transition. Reconcile only a
+    // new binding value afterwards; don't retry a veto or undo a user click.
+    if (!isControllerActive(this) || this.#transition) return;
+    const collapse = this.#createCollapse();
+    const collapsed = this.collapsed;
+
+    this.#transition = collapse;
+    void (collapsed ? collapse.hide() : collapse.show()).then(() => {
+      if (this.#transition !== collapse) return;
+      this.#transition = undefined;
+      if (this.collapsed !== collapsed) this.collapsedChanged();
+    });
   }
 
   parentChanged() {
+    if (!isControllerActive(this)) return;
     this.#destroyCollapse();
     this.#createCollapse();
   }
@@ -64,10 +86,11 @@ export class BsCollapse extends BaseAttribute {
   }
 
   #destroyCollapse() {
+    this.#transition = undefined;
     Collapse.getInstance(this.element)?.dispose();
   }
 
   protected get classes(): string[] {
-    return ['collapse', this.horizontal ? 'collapse-horizontal' : ''].filter(Boolean);
+    return this.horizontal ? ['collapse', horizontalClass] : ['collapse'];
   }
 }

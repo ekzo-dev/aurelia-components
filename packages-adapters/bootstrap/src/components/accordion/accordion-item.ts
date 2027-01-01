@@ -3,6 +3,7 @@ import template from './accordion-item.html';
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, BindingMode, customElement, ICustomElementViewModel } from 'aurelia';
 
+import { uniqueId } from '../../utils';
 import { BsCollapse } from '../collapse';
 
 @customElement({
@@ -19,6 +20,8 @@ export class BsAccordionItem implements ICustomElementViewModel {
 
   @bindable(coerceBoolean)
   lazy: boolean = false;
+
+  readonly panelId = uniqueId();
 
   render: boolean = true;
 

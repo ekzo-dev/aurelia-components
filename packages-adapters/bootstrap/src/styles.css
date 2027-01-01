@@ -18,13 +18,26 @@
 
   bs-accordion-item > h2 {
     margin: 0;
+    border-radius: inherit;
   }
 
-  bs-accordion-item .accordion-header {
+  bs-accordion-item[open] > h2 {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* Our header is inside a heading. Nested items paint their own state. */
+  bs-accordion-item > h2 > .accordion-header {
     border: 0;
+    border-radius: inherit;
   }
 
-  bs-accordion-item[open] .accordion-icon {
+  bs-accordion-item[open] > h2 > .accordion-header {
+    color: var(--bs-theme-fg, var(--bs-accordion-active-color));
+    background-color: var(--bs-theme-bg-subtle, var(--bs-accordion-active-bg));
+  }
+
+  bs-accordion-item[open] > h2 > .accordion-header > .accordion-icon {
     transform: var(--bs-accordion-btn-icon-transform);
   }
 
