@@ -10,21 +10,16 @@ export class BsBreadcrumb implements ICustomElementViewModel {
   @bindable()
   divider?: string;
 
-  private svgPrepare(svg: string): string {
-    return svg !== undefined
-      ? 'url(&quot;data:image/svg+xml, ' +
-          svg.replace(/\n/g, `'`).replace(/"/g, `'`).replace(/</g, `%3C`).replace(/>/g, `%3E`) +
-          '&quot;)'
-      : '';
+  get dividerText(): string | undefined {
+    return this.divider?.trimStart().startsWith('<svg') ? undefined : this.divider;
   }
 
   get dividerConfig(): Record<string, string> {
-    return this.divider !== undefined
-      ? {
-          '--bs-breadcrumb-divider': this.divider.includes('<svg')
-            ? `'${this.svgPrepare(this.divider)}'`
-            : `'${this.divider}'`,
-        }
-      : {};
+    if (!this.divider || this.dividerText !== undefined) return {};
+
+    return {
+      '--bs-breadcrumb-divider-icon': `url("data:image/svg+xml,${encodeURIComponent(this.divider)}")`,
+      '--bs-breadcrumb-divider-width': '1em',
+    };
   }
 }

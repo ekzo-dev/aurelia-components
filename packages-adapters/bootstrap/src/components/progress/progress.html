@@ -1,11 +1,7 @@
-<template class="progress">
+<template class="progress" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100">
   <div
-    class="progress-bar ${barClass} ${striped ? 'progress-bar-striped' : ''} ${animated ? 'progress-bar-animated' : ''}"
-    role="progressbar"
-    style="width: ${value}%"
-    aria-valuenow="${value}"
-    aria-valuemin="0"
-    aria-valuemax="100"
+    class="progress-bar ${barClass} ${striped || animated ? 'progress-bar-striped' : ''} ${animated ? 'progress-bar-animated' : ''}"
+    style="width: ${percent}%"
   >
     <au-slot>${label}</au-slot>
   </div>

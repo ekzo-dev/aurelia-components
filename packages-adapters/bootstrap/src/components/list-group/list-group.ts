@@ -7,10 +7,10 @@ import { BaseAttribute } from '../base-attribute';
 
 export type BsListGroupHorizontal = Breakpoint | 'always';
 
+const horizontalClass = 'list-group-horizontal';
+
 const prefix = (name: string) => `list-group-${name}`;
 
-// TODO: add stories for badges / checkboxes / custom content / contextual classes
-// TODO: add support for tabs usage (Javascript behavior)
 @customAttribute('bs-list-group')
 export class BsListGroup extends BaseAttribute {
   @bindable({ type: String })
@@ -22,12 +22,25 @@ export class BsListGroup extends BaseAttribute {
   @bindable(coerceBoolean)
   numbered: boolean = false;
 
+  horizontalChanged(value?: BsListGroupHorizontal, previous?: BsListGroupHorizontal): void {
+    if (previous) this.setClass(responsiveClass(horizontalClass, previous), false);
+    if (value) this.setClass(responsiveClass(horizontalClass, value));
+  }
+
+  flushChanged(value = false): void {
+    this.setClass(prefix('flush'), value);
+  }
+
+  numberedChanged(value = false): void {
+    this.setClass(prefix('numbered'), value);
+  }
+
   protected get classes(): string[] {
     return [
       'list-group',
       this.flush ? prefix('flush') : '',
       this.numbered ? prefix('numbered') : '',
-      responsiveClass('list-group-horizontal', this.horizontal),
+      responsiveClass(horizontalClass, this.horizontal),
     ].filter(Boolean);
   }
 }

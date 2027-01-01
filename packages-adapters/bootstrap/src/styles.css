@@ -6,6 +6,10 @@
     display: block;
   }
 
+  bs-breadcrumb-item:first-child > .breadcrumb-divider {
+    display: none;
+  }
+
   /* The alpha.2 drawer script reads the unprefixed inline flag. */
   bs-offcanvas > dialog[class*=':drawer'] {
     --drawer-inline: var(--bs-drawer-inline);

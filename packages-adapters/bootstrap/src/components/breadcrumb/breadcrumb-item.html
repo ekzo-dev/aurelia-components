@@ -1,3 +1,13 @@
-<template class="breadcrumb-item ${active ? 'active' : ''}">
+<template
+  class="breadcrumb-item align-items-center ${active ? 'active' : ''}"
+  role="listitem"
+  aria-current.bind="active ? 'page' : null & attr"
+>
+  <span
+    if.bind="breadcrumb?.divider !== ''"
+    class="breadcrumb-divider"
+    aria-hidden="true"
+    textcontent.bind="breadcrumb?.dividerText ?? ''"
+  ></span>
   <au-slot></au-slot>
 </template>

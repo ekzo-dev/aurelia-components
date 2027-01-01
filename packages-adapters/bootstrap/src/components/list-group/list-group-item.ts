@@ -19,27 +19,23 @@ export class BsListGroupItem extends BaseAttribute {
   action: boolean = false;
 
   @bindable(coerceBoolean)
-  disabled: boolean = false;
+  override disabled?: boolean = undefined;
 
   @bindable(coerceBoolean)
   active: boolean = false;
 
-  propertyChanged(name: keyof this, newValue?: string | boolean, oldValue?: string | boolean) {
-    switch (name) {
-      case 'variant':
-        if (oldValue) this.setClass(theme(String(oldValue)), false);
-        if (newValue) this.setClass(theme(String(newValue)));
-        break;
+  variantChanged(value?: Variant, previous?: Variant): void {
+    if (previous) this.setClass(theme(previous), false);
+    if (value) this.setClass(theme(value));
+  }
 
-      case 'action':
-        this.setClass(prefix('action'), newValue as boolean);
-    }
+  actionChanged(value = false): void {
+    this.setClass(prefix('action'), value);
   }
 
   get classes(): string[] {
     return [
       'list-group-item',
-      this.disabled ? 'disabled' : '',
       this.active ? 'active' : '',
       this.action ? prefix('action') : '',
       this.variant ? theme(this.variant) : '',

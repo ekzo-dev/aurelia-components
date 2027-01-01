@@ -34,7 +34,7 @@ export const Buttons = {
   <bs-spinner type.bind="type" size.bind="size"></bs-spinner>
 </button>
 <button bs-button disabled>
-  <bs-spinner type.bind="type" size.bind="size"></bs-spinner> Loading...
+  <bs-spinner aria-hidden="true" type.bind="type" size.bind="size"></bs-spinner> Loading...
 </button>
 </div>`,
   }),
