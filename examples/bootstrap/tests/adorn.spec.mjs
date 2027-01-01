@@ -113,21 +113,29 @@ test('dragging off Swap does not turn the next Enter into a form submission', as
     await page.setViewportSize({ width: resize ? 320 : 350, height: 330 });
     await first.fill('West');
     await second.fill('Garden');
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await swap.scrollIntoViewIfNeeded();
     const box = await swap.boundingBox();
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
 
     await page.mouse.move(x, y);
     await page.mouse.down();
+    await expect(swap).toBeFocused();
     if (resize) {
       await page.setViewportSize({ width: 350, height: 330 });
     } else {
       await page.mouse.move(box.x - 2, y);
     }
+    const release = await second.evaluate(
+      (input, point) => document.elementFromPoint(point.x, point.y) === (point.resize ? input : input.parentElement),
+      { x: resize ? x : box.x - 2, y, resize }
+    );
+
     await page.mouse.up();
+    expect(release).toBe(true);
     await expect(swap).toBeFocused();
     await expect(first).toHaveValue('West');
+    await expect(second).toHaveValue('Garden');
     await page.keyboard.press('Enter');
     await expect(first).toHaveValue('Garden');
     await expect(second).toHaveValue('West');
