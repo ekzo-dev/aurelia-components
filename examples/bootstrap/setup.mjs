@@ -35,6 +35,7 @@ for (const file of [
   'tsconfig.json',
   'index.html',
   'basic.html',
+  'fields.html',
   'choices.html',
   'controls.html',
   'navigation.html',
