@@ -56,6 +56,27 @@
     grid-area: 1 / 1 / 2 / 2;
   }
 
+  bs-checkbox.switch-reverse {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  bs-checkbox.switch-reverse > .switch {
+    grid-area: 1 / 2;
+  }
+
+  bs-checkbox.switch-reverse > :not(.switch) {
+    grid-column: 1;
+    justify-self: end;
+  }
+
+  /* Feedback is a sibling of the button label, not its nested input. */
+  :is(bs-radio, bs-checkbox) > .btn-check:has(input.is-invalid) ~ .invalid-feedback,
+  [data-bs-validate] :is(bs-radio, bs-checkbox) > .btn-check:has(input:user-invalid) ~ .invalid-feedback,
+  :is(bs-radio, bs-checkbox) > .btn-check:has(input.is-valid) ~ .valid-feedback,
+  [data-bs-validate~='valid'] :is(bs-radio, bs-checkbox) > .btn-check:has(input:user-valid) ~ .valid-feedback {
+    display: block;
+  }
+
   bs-icon {
     display: inline-block;
     vertical-align: text-bottom;

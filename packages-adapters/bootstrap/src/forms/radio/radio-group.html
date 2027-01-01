@@ -1,19 +1,28 @@
-<label if.bind="label" class="form-label">${label}</label>
-<bs-radio
-  repeat.for="option of radioOptions"
-  value.bind="option.value"
-  label.bind="option.text"
-  checked.bind="checked"
-  inline.bind="inline"
-  matcher.bind="matcher"
-  name.bind="name"
-  form.bind="form"
-  disabled.bind="disabled || option.disabled"
-  required.bind="required"
-  valid.bind="valid"
-  mode.bind="mode"
-  button-variant.bind="buttonVariant"
-  button-size.bind="buttonSize"
-  invalid-feedback.bind="$last ? invalidFeedback : undefined"
-  valid-feedback.bind="$last ? validFeedback : undefined"
-></bs-radio>
+<template
+  class="${inline || mode === 'button' ? '' : 'form-group'}"
+  role="radiogroup"
+  aria-labelledby.bind="label ? id + '-label' : null & attr"
+  aria-describedby.bind="text ? id + '-help' : null & attr"
+  aria-required.bind="required & attr"
+>
+  <label if.bind="label" id.one-time="id + '-label'" class="form-label">${label}</label>
+  <let feedback-at.bind="feedbackIndex"></let>
+  <bs-radio
+    repeat.for="option of radioOptions"
+    value.bind="option.value"
+    label.bind="option.text"
+    checked.bind="checked"
+    inline.bind="inline"
+    matcher.bind="matcher"
+    name.bind="name || id"
+    form.bind="form"
+    disabled.bind="disabled || option.disabled"
+    required.bind="required"
+    valid.bind="valid"
+    mode.bind="mode"
+    button-variant.bind="buttonVariant"
+    button-size.bind="buttonSize"
+    invalid-feedback.bind="$index === feedbackAt ? invalidFeedback : ''"
+    valid-feedback.bind="$index === feedbackAt ? validFeedback : undefined"
+  ></bs-radio>
+</template>
