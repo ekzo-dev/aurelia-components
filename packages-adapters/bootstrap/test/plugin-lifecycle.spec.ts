@@ -11,6 +11,8 @@ import { BsModal } from '../src/components/modal';
 import { BsNavLink } from '../src/components/nav';
 import { BsNavbar, BsNavbarToggler } from '../src/components/navbar';
 import { BsOffcanvas } from '../src/components/offcanvas';
+import { BsToast } from '../src/components/toast';
+import { BsTooltip } from '../src/components/tooltip';
 
 setPlatform(BrowserPlatform.getOrCreate(window));
 
@@ -196,6 +198,20 @@ it.each([true, false])(
   }
 );
 
+it('keeps a failed tooltip show with its caller, not application teardown', async () => {
+  const fixture = createFixture('<button bs-tooltip="Hint" style="display:none"></button>', {}, [BsTooltip]);
+
+  await fixture.started;
+  const button = fixture.appHost.querySelector('button');
+  const tooltip = button && CustomAttribute.for<BsTooltip>(button, 'bs-tooltip')?.viewModel;
+
+  if (!tooltip) throw new Error('Missing tooltip');
+  const failedShow = expect(tooltip.show()).rejects.toThrow('visible');
+
+  await fixture.stop(true);
+  await failedShow;
+});
+
 it.each([false, true])('keeps the dialog bindables separate (drawer first: %s)', async (drawerFirst) => {
   const modal = '<bs-modal component.ref="modal" size="xl" scrollable keyboard.bind="false"></bs-modal>';
   const drawer = '<bs-offcanvas component.ref="drawer" placement="end" scroll></bs-offcanvas>';
@@ -213,6 +229,42 @@ it.each([false, true])('keeps the dialog bindables separate (drawer first: %s)',
   try {
     expect(fixture.component.modal).toMatchObject({ keyboard: false, size: 'xl', scrollable: true });
     expect(fixture.component.drawer).toMatchObject({ keyboard: true, placement: 'end', scroll: true });
+  } finally {
+    await fixture.stop(true);
+  }
+});
+
+it('applies new toast options on the next opening without dismissing the current notice', async () => {
+  const fixture = createFixture(
+    '<bs-toast component.ref="notice">Saved</bs-toast>',
+    class {
+      notice!: BsToast;
+    },
+    [BsToast]
+  );
+
+  await fixture.started;
+  const { notice } = fixture.component;
+  const hide = jest.fn();
+
+  fixture.appHost.addEventListener('hide.bs.toast', hide);
+
+  try {
+    await notice.show();
+    notice.delay = 1;
+    notice.autohide = true;
+    await tasksSettled();
+    expect(notice.isShown()).toBe(true);
+    expect(hide).not.toHaveBeenCalled();
+    await notice.hide();
+    expect(hide).toHaveBeenCalledTimes(1);
+    const hidden = new Promise<void>((resolve) =>
+      fixture.appHost.addEventListener('hidden.bs.toast', () => resolve(), { once: true })
+    );
+
+    await notice.show();
+    await hidden;
+    expect(notice.isShown()).toBe(false);
   } finally {
     await fixture.stop(true);
   }

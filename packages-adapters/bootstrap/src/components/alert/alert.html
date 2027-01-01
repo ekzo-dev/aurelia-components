@@ -1,4 +1,11 @@
 <template class="alert ${theme(variant)}" role="alert">
-  <au-slot></au-slot>
-  <button if.bind="dismissible" bs-close-button click.trigger="close()" type="button" aria-label="Close"></button>
+  <div class="flex-grow-1 min-w-0 text-break"><au-slot></au-slot></div>
+  <button
+    if.bind="dismissible"
+    bs-close-button
+    class="flex-shrink-0"
+    click.trigger="close()"
+    type="button"
+    aria-label="Close"
+  ></button>
 </template>

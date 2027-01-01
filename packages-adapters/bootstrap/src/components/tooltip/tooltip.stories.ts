@@ -10,10 +10,10 @@ const meta = {
   title: 'Bootstrap / Components / Tooltip',
   component: BsTooltip,
   render: () => ({
-    template: `<div class="container text-center">
-  <span>Some text without tooltip,</span><br>
-  <strong bs-tooltip="title.bind: title; placement.bind: placement; trigger.bind: trigger; html.bind: html">some text with tooltip.</strong>
-</div>`,
+    template: `<button type="button" bs-button
+      bs-tooltip="title.bind: title; placement.bind: placement; trigger.bind: trigger; html.bind: html">
+      Hover or focus for a hint
+    </button>`,
   }),
   parameters: {
     actions: {
@@ -46,14 +46,8 @@ export const Overview = {
 };
 
 export const HtmlDefaultTooltip = {
-  render: () => ({
-    template: `<div class="container text-center">
-  <span>Some text without tooltip,</span><br>
-  <strong bs-tooltip="title.bind: title; placement.bind: placement; trigger.bind: trigger; html.bind: html">some text with tooltip.</strong>
-</div>`,
-  }),
   args: {
-    title: 'Allow <em><u>HTML</u> <strong>in the</span> tooltip</strong></em>',
+    title: 'Allow <em><u>HTML</u> <strong>in the tooltip</strong></em>',
     placement: 'top',
     trigger: defaultTrigger,
     html: true,
@@ -62,17 +56,16 @@ export const HtmlDefaultTooltip = {
 
 export const CustomTooltip = {
   render: () => ({
-    template: `<div class="container text-center">
-  <span>Some text without tooltip,</span><br>
-  <strong bs-tooltip="title.bind: title; placement.bind: placement; trigger.bind: trigger; template.bind: template">some text with tooltip.</strong>
-</div>`,
+    template: `<button type="button" bs-button
+      bs-tooltip="title.bind: title; placement.bind: placement; trigger.bind: trigger; template.bind: template">
+      Hover or focus for a custom hint
+    </button>`,
   }),
   args: {
     title: 'Default tooltip',
     placement: 'top',
     trigger: defaultTrigger,
-    template:
-      '<div class="tooltip tooltip-example" style="background-color: darkred;" role="tooltip"><div class="tooltip-inner"></div></div>',
+    template: '<div class="tooltip tooltip-example" role="tooltip"><div class="tooltip-inner"></div></div>',
   },
   argTypes: {
     template: { control: 'text' },

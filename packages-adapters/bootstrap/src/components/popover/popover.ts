@@ -4,8 +4,11 @@ import { bindable, customAttribute } from 'aurelia';
 import Popover from 'bootstrap/js/dist/popover.js';
 
 import { BsTooltip, TooltipTrigger } from '../tooltip';
+import { trackOpening } from '../tooltip/opening';
 
-@customAttribute('bs-popover')
+const AttachedPopover = trackOpening(Popover);
+
+@customAttribute({ name: 'bs-popover', defaultProperty: 'content' })
 export class BsPopover extends BsTooltip {
   @bindable()
   content: string | Element | ((this: HTMLElement) => string | Element) = '';
@@ -17,32 +20,26 @@ export class BsPopover extends BsTooltip {
   placement: TooltipConfig['placement'] = 'right';
 
   @bindable()
-  template: string = `<div class="popover" role="tooltip">
-    <div class="popover-arrow"></div>
-    <h3 class="popover-header"></h3>
-    <div class="popover-body"></div>
-  </div>`;
+  template: string = Popover.Default.template;
 
   @bindable()
   trigger: TooltipTrigger = 'click';
 
-  protected tooltip?: Popover;
-
-  propertyChanged(name: keyof this, value: never) {
-    if (name === 'title') {
-      this.tooltip?.setContent({
-        '.popover-header': value,
-      });
-    } else if (name === 'content') {
-      this.tooltip?.setContent({
-        '.popover-body': value,
+  propertyChanged(name: keyof this) {
+    if ((name === 'title' || name === 'content') && (this.title || this.content)) {
+      // Before first show, Bootstrap uses this map instead of the initial options.
+      this.setContent({
+        '.popover-header': this.contentEntry(this.title),
+        '.popover-body': this.contentEntry(this.content),
       });
     } else {
-      super.propertyChanged(name, value);
+      super.propertyChanged(name);
     }
   }
 
   protected createTooltip() {
-    this.tooltip = new Popover(this.element, this.getOptions());
+    const options = Object.assign(this.getOptions(), { content: this.content ?? '' });
+
+    return new AttachedPopover(this.element, options);
   }
 }

@@ -7,10 +7,10 @@ const meta = {
     template: `<div>
 <bs-navbar id="navbar-example2" class="px-3 mb-3 bg-1">
   <a bs-navbar-brand href="#">Navbar</a>
-  <bs-nav type="pills">
+  <nav bs-nav="type: pills">
     <a bs-nav-link href="#scrollspyHeading1">First</a>
     <a bs-nav-link href="#scrollspyHeading2">Second</a>
-    <bs-nav-item bs-dropdown>
+    <div bs-nav-item bs-dropdown>
       <a bs-nav-link bs-dropdown-toggle href="#">Dropdown</a>
       <bs-dropdown-menu>
         <a bs-dropdown-item href="#scrollspyHeading3">Third</a>
@@ -18,8 +18,8 @@ const meta = {
         <hr bs-dropdown-item="divider">
         <a bs-dropdown-item href="#scrollspyHeading5">Fifth</a>
       </bs-dropdown-menu>
-    </bs-nav-item>
-  </bs-nav>
+    </div>
+  </nav>
 </bs-navbar>
 
 <div bs-scrollspy="target.bind: target; smooth-scroll.bind: smoothScroll" class="bg-1 p-3 rounded-2" tabindex="0" style="height: 200px; overflow: auto; margin-top: .5rem;">

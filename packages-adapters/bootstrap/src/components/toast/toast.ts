@@ -1,10 +1,11 @@
 import template from './toast.html';
 
-import { coerceBoolean } from '@ekzo-dev/toolkit';
+import { coerceBoolean, coerceNumber } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel, resolve } from 'aurelia';
 import Toast from 'bootstrap/js/dist/toast.js';
 
 import { Variant } from '../../types';
+import { isControllerActive } from '../../utils';
 import { theme } from '../../variants';
 import { BsCloseButton } from '../close-button';
 
@@ -26,56 +27,41 @@ export class BsToast implements ICustomElementViewModel {
   @bindable(coerceBoolean)
   autohide: boolean = false;
 
-  @bindable()
+  @bindable(coerceNumber)
   delay: number = 2000;
 
   readonly theme = theme;
 
-  private toast?: Toast;
+  #toast?: Toast;
 
-  constructor(private readonly element: HTMLElement = resolve(HTMLElement)) {}
+  constructor(private readonly _element: HTMLElement = resolve(HTMLElement)) {}
 
-  attaching() {
-    this.createToast();
-  }
-
-  detaching() {
-    this.destroyToast();
+  detaching(): void {
+    this.#toast?.dispose();
+    this.#toast = undefined;
   }
 
   show(): Promise<void> {
-    return this.toast?.show() ?? Promise.resolve();
+    if (!isControllerActive(this)) return Promise.resolve();
+
+    // Bootstrap reads timing options at construction. Disposing a visible
+    // toast would remove it without a hide request, bypassing any veto.
+    if (!this.#toast?.isShown()) {
+      this.#toast?.dispose();
+      this.#toast = new Toast(this._element, {
+        autohide: this.autohide ?? false,
+        delay: this.delay ?? 2000,
+      });
+    }
+
+    return this.#toast.show();
   }
 
   hide(): Promise<void> {
-    return this.toast?.hide() ?? Promise.resolve();
+    return this.#toast?.hide() ?? Promise.resolve();
   }
 
   isShown(): boolean | undefined {
-    return this.toast?.isShown();
-  }
-
-  propertyChanged(name: keyof this): void {
-    switch (name) {
-      case 'animation':
-
-      case 'autohide':
-
-      case 'delay':
-        this.destroyToast();
-        this.createToast();
-    }
-  }
-
-  private createToast(): void {
-    this.toast = new Toast(this.element, {
-      autohide: this.autohide,
-      delay: this.delay,
-    });
-  }
-
-  private destroyToast(): void {
-    this.toast?.dispose();
-    this.toast = undefined;
+    return isControllerActive(this) ? (this.#toast?.isShown() ?? false) : undefined;
   }
 }

@@ -1,7 +1,6 @@
 /* Structural rules for custom hosts. The application supplies Bootstrap once. */
 @layer custom {
   bs-table,
-  bs-alert,
   bs-accordion,
   bs-accordion-item {
     display: block;
