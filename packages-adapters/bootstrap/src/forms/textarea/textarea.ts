@@ -10,7 +10,7 @@ import { BaseField } from '../base-field';
   name: 'bs-textarea',
   template,
 })
-export class BsTextarea extends BaseField {
+export class BsTextarea extends BaseField<HTMLTextAreaElement> {
   @bindable({ mode: BindingMode.twoWay })
   value!: string;
 
@@ -21,13 +21,7 @@ export class BsTextarea extends BaseField {
   floatingLabel: boolean = this.config.floatingLabels;
 
   @bindable()
-  get placeholder(): string | undefined {
-    // https://getbootstrap.com/docs/6.0/forms/floating-labels/#example
-    return !this._placeholder && this.floatingLabel ? ' ' : this._placeholder;
-  }
-  set placeholder(value: string) {
-    this._placeholder = value;
-  }
+  placeholder?: string;
 
   @bindable()
   maxlength?: number;
@@ -40,6 +34,4 @@ export class BsTextarea extends BaseField {
 
   @bindable()
   autocomplete?: string;
-
-  private _placeholder?: string;
 }

@@ -4,26 +4,27 @@ import { bindable, ICustomElementViewModel, queueTask, resolve } from 'aurelia';
 import { IBootstrapOptions } from '../configuration';
 import { uniqueId } from '../utils';
 
+import { trackFeedback } from './feedback';
+
 const constraints = ['min', 'max', 'step', 'minlength', 'maxlength', 'pattern'];
 const stringProperties = new Set<string>([
   ...constraints,
   'name',
   'form',
   'title',
-  'autocomplete',
-  'placeholder',
   'type',
-  'size',
   'accept',
   'inputmode',
   'rows',
 ]);
-const booleanProperties = new Set<string>(['disabled', 'required', 'readonly', 'multiple']);
+const booleanProperties = new Set<string>(['disabled', 'required', 'readonly']);
 const allProperties = [...stringProperties, ...booleanProperties];
-const constraintAttributes = new Set([...constraints, ...booleanProperties]);
 const validationProperties = new Set([
-  ...constraintAttributes,
+  ...constraints,
+  ...booleanProperties,
   'type',
+  'size',
+  'multiple',
   'value',
   'checked',
   'options',
@@ -32,7 +33,9 @@ const validationProperties = new Set([
 ]);
 const describedBy = 'aria-describedby';
 
-export class BaseField implements ICustomElementViewModel {
+type FieldControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+export class BaseField<TControl extends FieldControl = HTMLInputElement> implements ICustomElementViewModel {
   @bindable()
   name?: string;
 
@@ -68,7 +71,7 @@ export class BaseField implements ICustomElementViewModel {
   @bindable()
   text?: string | HTMLElement;
 
-  readonly control!: HTMLInputElement;
+  readonly control!: TControl;
 
   readonly host = resolve(HTMLElement);
 
@@ -81,66 +84,63 @@ export class BaseField implements ICustomElementViewModel {
 
   #textElement?: HTMLElement;
   #pendingValidation?: object;
+  #stopTracking?: () => void;
+  readonly #writtenAttributes = new Set<string>();
 
   bound() {
     this.#pendingValidation = undefined;
 
-    for (const prop of allProperties) {
-      const value = this[prop as keyof this];
+    if (!this.control) return;
 
-      if (value != null) {
-        this.propertyChanged(prop, value);
-      } else if (constraintAttributes.has(prop)) {
-        // A cached view can still carry a constraint from its previous binding.
-        this.control?.removeAttribute(prop);
-      }
+    // Apply the initial state directly. Bindable callbacks are for changes,
+    // not initialization, especially when a child also owns a plugin.
+    for (const prop of allProperties) {
+      this.#reflect(prop, this[prop as keyof this]);
     }
 
-    if (this.control) this.#refreshValidation();
+    this.#refreshValidation();
   }
 
   attaching() {
     this.textChanged(this.text);
   }
 
-  textChanged(value?: string | HTMLElement) {
-    const element = this.#textElement;
+  editing(): void {
+    this.#stopTracking?.();
+    this.#stopTracking = trackFeedback(this.host, this.control);
+  }
 
-    if (value && !element) {
-      this.#textElement = this.#createElement('div', { class: 'form-text', id: this.id + '-help' }, value);
-    } else if (value && element) {
-      this.#setElementContent(element, value);
-    } else if (!value && element) {
-      element.remove();
+  detaching(): void {
+    this.#stopTracking?.();
+    this.#stopTracking = undefined;
+  }
+
+  textChanged(value?: string | HTMLElement): void {
+    if (!value) {
+      this.#textElement?.remove();
       this.#textElement = undefined;
+    } else {
+      if (!this.#textElement) {
+        const help = this.host.ownerDocument.createElement('div');
+
+        help.id = this.id + '-help';
+        help.className = 'form-text';
+        this.#textElement = help;
+      }
+
+      // Cached templates can be inserted after an existing help node.
+      if (this.host.lastChild !== this.#textElement) this.host.appendChild(this.#textElement);
+      if (typeof value === 'string') this.#textElement.innerText = value;
+      else this.#textElement.replaceChildren(value);
     }
 
     this.#updateDescription();
   }
 
-  propertyChanged(key: PropertyKey, newValue: unknown, oldValue?: unknown) {
-    const { control } = this;
-    const prop = key.toString();
-
-    if (!control) return;
-
-    if (stringProperties.has(prop)) {
-      const isEmpty = newValue == null || newValue === '';
-
-      if (isEmpty && oldValue != null) {
-        control.removeAttribute(prop);
-      } else if (!isEmpty) {
-        control.setAttribute(prop, newValue.toString());
-      }
-    } else if (booleanProperties.has(prop)) {
-      if (newValue) {
-        control.setAttribute(prop, '');
-      } else {
-        control.removeAttribute(prop);
-      }
-    }
-
-    if (validationProperties.has(prop)) this.#queueValidation(control);
+  propertyChanged(key: PropertyKey, value: unknown, previous?: unknown): void {
+    if (!this.control || typeof key !== 'string') return;
+    if (stringProperties.has(key) || booleanProperties.has(key)) this.#reflect(key, value, previous);
+    if (validationProperties.has(key)) this.refreshValidation();
   }
 
   /**
@@ -153,8 +153,11 @@ export class BaseField implements ICustomElementViewModel {
     this.#updateDescription();
   }
 
-  #queueValidation(control: HTMLInputElement): void {
-    if (this.#pendingValidation) return;
+  /** Recheck after a change to the native control or its group, once bindings settle. */
+  refreshValidation(): void {
+    const { control } = this;
+
+    if (!control || this.#pendingValidation) return;
 
     // Let bindings write to the control first. The ref is released on unbind,
     // and a cached view can bind the same node again before this task runs.
@@ -197,23 +200,16 @@ export class BaseField implements ICustomElementViewModel {
     else control.removeAttribute(describedBy);
   }
 
-  #createElement(name: string, attributes: Record<string, string>, content: string | HTMLElement) {
-    const elem = document.createElement(name);
+  // Forward the common native attributes without installing a binding for
+  // each optional constraint. Never clear a template-owned type on rebind.
+  #reflect(name: string, value: unknown, previous?: unknown): void {
+    const boolean = booleanProperties.has(name);
 
-    Object.entries(attributes).forEach(([key, value]) => {
-      elem.setAttribute(key, value);
-    });
-
-    this.#setElementContent(elem, content);
-
-    return this.host.appendChild(elem);
-  }
-
-  #setElementContent(elem: HTMLElement, content: string | HTMLElement) {
-    if (typeof content === 'string') {
-      elem.innerText = content;
-    } else {
-      elem.replaceChildren(content);
+    if (boolean ? value : value != null && value !== '') {
+      this.control.setAttribute(name, boolean ? '' : String(value));
+      this.#writtenAttributes.add(name);
+    } else if (this.#writtenAttributes.delete(name) || previous != null) {
+      this.control.removeAttribute(name);
     }
   }
 }

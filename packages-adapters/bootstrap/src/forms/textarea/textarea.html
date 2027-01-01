@@ -1,10 +1,12 @@
-<template class="${floatingLabel ? 'form-floating' : ''}">
-  <label for.one-time="id" if.bind="label && !floatingLabel" class="form-label">${label}</label>
-  <label for.one-time="id" if.bind="label && floatingLabel">${label}</label>
+<template class="form-field ${floatingLabel ? 'form-floating' : ''}">
+  <label for.one-time="id" if.bind="label" class="${floatingLabel ? '' : 'form-label'}">${label}</label>
   <textarea
     id.one-time="id"
     class="form-control ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''} ${size ? `form-control-${size}` : ''}"
+    autocomplete.bind="autocomplete || null & attr"
     value.bind="value"
+    focus.trigger="editing()"
+    placeholder.bind="placeholder || (floatingLabel ? ' ' : null) & attr"
     ref="control"
   ></textarea>
   <div id.one-time="id + '-error'" class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>

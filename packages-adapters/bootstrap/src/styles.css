@@ -1,8 +1,5 @@
 /* Structural rules for custom hosts. The application supplies Bootstrap once. */
 @layer custom {
-  bs-input,
-  bs-textarea,
-  bs-select,
   bs-table,
   bs-alert,
   bs-accordion,
@@ -41,10 +38,22 @@
     vertical-align: middle;
   }
 
-  bs-input,
-  bs-textarea,
-  bs-select {
+  :is(bs-input, bs-textarea, bs-select).form-field {
     width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Do not let a moving help line anchor a scrolled form mid-press. */
+  .form-field.field-press {
+    block-size: var(--field-press-size);
+    overflow: clip;
+    overflow-anchor: none;
+  }
+
+  /* An absolutely positioned label with auto end lines extends over the
+     help and feedback rows. Keep its positioning box on the control. */
+  :is(bs-input, bs-textarea, bs-select).form-floating > label {
+    grid-area: 1 / 1 / 2 / 2;
   }
 
   bs-icon {
@@ -66,7 +75,24 @@
   }
 
   .input-group > :is(bs-input, bs-textarea, bs-select):focus-within {
-    z-index: 3;
+    z-index: 5;
+  }
+
+  /* Group sizes otherwise reach only direct .form-control and .btn children. */
+  bs-input-group.input-group-sm > :is(bs-input, bs-textarea, bs-select, .input-group-btn) {
+    --bs-btn-input-min-height: var(--bs-btn-input-sm-min-height);
+    --bs-btn-input-padding-y: var(--bs-btn-input-sm-padding-y);
+    --bs-btn-input-padding-x: var(--bs-btn-input-sm-padding-x);
+    --bs-btn-input-font-size: var(--bs-btn-input-sm-font-size);
+    --bs-btn-input-border-radius: var(--bs-btn-input-sm-border-radius);
+  }
+
+  bs-input-group.input-group-lg > :is(bs-input, bs-textarea, bs-select, .input-group-btn) {
+    --bs-btn-input-min-height: var(--bs-btn-input-lg-min-height);
+    --bs-btn-input-padding-y: var(--bs-btn-input-lg-padding-y);
+    --bs-btn-input-padding-x: var(--bs-btn-input-lg-padding-x);
+    --bs-btn-input-font-size: var(--bs-btn-input-lg-font-size);
+    --bs-btn-input-border-radius: var(--bs-btn-input-lg-border-radius);
   }
 
   .input-group > :is(bs-input, bs-textarea, bs-select):not(:last-child) > .form-control {

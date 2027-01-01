@@ -15,7 +15,7 @@ const selectionInputs = new Set<PropertyKey>(['value', 'options', 'matcher', 'mu
   template,
   dependencies: [BsDropdown, BsDropdownMenu, BsDropdownToggle, BsDropdownItem, Filter, BsCloseButton],
 })
-export class BsSelectDropdown extends BsSelect implements ICustomElementViewModel {
+export class BsSelectDropdown extends BsSelect<HTMLInputElement> implements ICustomElementViewModel {
   @bindable()
   emptyValue?: unknown = null;
 
