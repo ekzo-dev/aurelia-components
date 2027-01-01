@@ -37,6 +37,7 @@ for (const file of [
   'basic.html',
   'actions.html',
   'fields.html',
+  'travel-time.html',
   'choices.html',
   'controls.html',
   'navigation.html',

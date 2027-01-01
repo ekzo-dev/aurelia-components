@@ -11,6 +11,7 @@ export default defineConfig({
         'basic.html',
         'actions.html',
         'fields.html',
+        'travel-time.html',
         'choices.html',
         'controls.html',
         'navigation.html',
