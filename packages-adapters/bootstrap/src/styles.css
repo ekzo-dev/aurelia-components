@@ -3,10 +3,7 @@
   bs-table,
   bs-alert,
   bs-accordion,
-  bs-accordion-item,
-  bs-carousel,
-  bs-carousel-item,
-  bs-carousel-caption {
+  bs-accordion-item {
     display: block;
   }
 

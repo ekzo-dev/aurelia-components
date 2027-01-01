@@ -9,6 +9,7 @@ export default defineConfig({
       input: [
         'index.html',
         'basic.html',
+        'actions.html',
         'fields.html',
         'choices.html',
         'controls.html',

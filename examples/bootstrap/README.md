@@ -38,6 +38,7 @@ Follow the links below the booking form:
 - **Basic field** imports only the fields entry point.
 - **Form fields** compares ordinary and floating labels, grouped controls,
   required choices and validation feedback.
+- **Photo album** combines a toolbar, pagination, collapsible panels and a carousel.
 - **Search and confirm** shows keyboard selection and a dialog that can refuse cancellation.
 - **Field lifetimes** starts with a saved value. Load the options, select a room,
   unlock the field, then try the timing accordion and summary drawer.

@@ -4,7 +4,7 @@ import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel, resolve, slotted } from 'aurelia';
 import Carousel from 'bootstrap/js/dist/carousel.js';
 
-import { coerceBooleanOrString } from '../../utils';
+import { coerceBooleanOrString, uniqueId } from '../../utils';
 
 @customElement({
   name: 'bs-carousel',
@@ -17,7 +17,7 @@ export class BsCarousel implements ICustomElementViewModel, EventListenerObject 
   @bindable(coerceBoolean)
   fade: boolean = false;
 
-  @bindable()
+  @bindable({ set: Number })
   interval: number = 5000;
 
   @bindable(coerceBoolean)
@@ -29,6 +29,7 @@ export class BsCarousel implements ICustomElementViewModel, EventListenerObject 
   @bindable(coerceBoolean)
   wrap: boolean = true;
 
+  /** @deprecated Scrolling and touch gestures are native in Bootstrap 6. */
   @bindable(coerceBoolean)
   touch: boolean = true;
 
@@ -41,8 +42,11 @@ export class BsCarousel implements ICustomElementViewModel, EventListenerObject 
   @bindable(coerceBoolean)
   dark: boolean = false;
 
-  @slotted('.carousel-item')
+  @slotted('.carousel-item:not(.carousel-item-clone)')
   items!: HTMLElement[];
+
+  readonly carouselId = uniqueId();
+  readonly target = `[data-carousel-id="${this.carouselId}"]`;
 
   activeSlide: number = 0;
 
@@ -51,26 +55,28 @@ export class BsCarousel implements ICustomElementViewModel, EventListenerObject 
   constructor(protected readonly element: HTMLElement = resolve(HTMLElement)) {}
 
   attached() {
-    this.#createCarousel();
+    this.element.addEventListener('slid.bs.carousel', this);
+    this.#createCarousel(Boolean(this.ride));
   }
 
   detaching() {
+    this.element.removeEventListener('slid.bs.carousel', this);
     this.#destroyCarousel();
   }
 
   itemsChanged(items: HTMLElement[]) {
-    if (this.activeSlide >= items.length) {
-      this.to(0);
-      this.activeSlide = 0;
-    }
+    const active = items.findIndex((item) => item.classList.contains('active'));
 
-    items[this.activeSlide]?.classList.add('active');
+    this.activeSlide = Math.max(0, active);
+    // Bootstrap observes only the slides that existed at construction.
+    if (this.#carousel) this.#createCarousel();
   }
 
-  propertyChanged(key: keyof this) {
-    if (this.#carousel && ['interval', 'keyboard', 'pause', 'ride', 'wrap'].includes(String(key))) {
-      this.#destroyCarousel();
-      this.#createCarousel();
+  propertiesChanged(changes: Record<string, unknown>) {
+    const options = ['controls', 'fade', 'indicators', 'interval', 'keyboard', 'pause', 'ride', 'wrap'];
+
+    if (this.#carousel && options.some((key) => key in changes)) {
+      this.#createCarousel('ride' in changes ? Boolean(this.ride) : this.#autoplay);
     }
   }
 
@@ -91,33 +97,62 @@ export class BsCarousel implements ICustomElementViewModel, EventListenerObject 
   }
 
   cycle(): void {
-    return this.#carousel?.cycle();
+    this.#setCycling(true);
   }
 
   pauseCycle(): void {
-    return this.#carousel?.pause();
+    this.#setCycling(false);
   }
 
   handleEvent(event: Event) {
-    this.activeSlide = (event as unknown as Event & { to: number }).to;
+    if (event.target === this.element && 'to' in event && typeof event.to === 'number') {
+      this.activeSlide = event.to;
+    }
   }
 
-  #createCarousel() {
+  get #autoplay(): boolean {
+    // Hover temporarily stops the timer; only the control records a lasting pause.
+    return Boolean(this.ride && !this.element.querySelector('.carousel-control-play-pause.paused'));
+  }
+
+  #setCycling(playing: boolean): void {
+    if (!this.#carousel) return;
+
+    // Bootstrap's cycle/pause only affect the timer. Changing the control's
+    // intent requires the autoplay option, not a synthetic click.
+    if (this.ride && playing !== this.#autoplay) {
+      this.#createCarousel(playing);
+    } else if (playing) {
+      this.#carousel.cycle();
+    } else {
+      this.#carousel.pause();
+    }
+  }
+
+  #createCarousel(autoplay = this.#autoplay) {
+    this.#destroyCarousel();
+
+    if (this.wrap) {
+      // Leaving stop mode: Bootstrap only writes disabled in stop mode.
+      const buttons = `[data-bs-slide][data-bs-target='${this.target}']`;
+
+      for (const control of this.element.querySelectorAll<HTMLButtonElement>(buttons)) {
+        control.disabled = false;
+      }
+    }
+
     this.#carousel = new Carousel(this.element, {
       interval: this.interval,
       keyboard: this.keyboard,
       ends: this.wrap ? 'loop' : 'stop',
       pause: this.pause,
-      autoplay: Boolean(this.ride),
+      autoplay,
     });
-
-    this.element.addEventListener('slide.bs.carousel', this);
   }
 
   #destroyCarousel() {
+    this.#carousel?.pause();
     this.#carousel?.dispose();
     this.#carousel = undefined;
-
-    this.element.removeEventListener('slide.bs.carousel', this);
   }
 }

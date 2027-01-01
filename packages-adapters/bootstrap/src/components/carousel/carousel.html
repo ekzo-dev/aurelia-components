@@ -1,23 +1,51 @@
-<template class="carousel ${fade ? 'carousel-fade' : ''}" data-bs-theme.bind="dark ? 'dark' : null & attr">
+<template
+  class="carousel ${fade ? 'carousel-fade' : ''}"
+  data-bs-theme.bind="dark ? 'dark' : null & attr"
+  data-carousel-id.one-time="carouselId"
+>
   <div class="carousel-indicators" if.bind="indicators">
     <button
       type="button"
       repeat.for="item of items"
-      click.trigger="to($index)"
+      data-bs-target.one-time="target"
+      data-bs-slide-to.bind="$index"
       aria-label="Slide ${$index + 1}"
-      class="${activeSlide === $index ? 'active': ''}"
-      data-bs-target
+      aria-current.bind="activeSlide === $index ? 'true' : null & attr"
+      active.class="activeSlide === $index"
     ></button>
   </div>
   <div class="carousel-inner">
     <au-slot></au-slot>
   </div>
-  <div if.bind="controls" class="d-flex justify-content-center gap-2 mt-2">
-    <button class="btn-outline btn-icon" type="button" click.trigger="prev()">
+  <div if.bind="controls || ride" class="d-flex justify-content-center gap-2">
+    <button
+      if.bind="controls"
+      class="btn-outline btn-icon"
+      type="button"
+      data-bs-target.one-time="target"
+      data-bs-slide="prev"
+    >
       <span class="carousel-icon-prev" aria-hidden="true"></span>
       <span class="visually-hidden">Previous</span>
     </button>
-    <button class="btn-outline btn-icon" type="button" click.trigger="next()">
+    <button
+      if.bind="ride"
+      type="button"
+      class="btn-outline btn-icon carousel-control-play-pause"
+      data-bs-target.one-time="target"
+      data-bs-play-label="Play"
+      data-bs-pause-label="Pause"
+    >
+      <span class="carousel-icon-play" aria-hidden="true"></span>
+      <span class="carousel-icon-pause" aria-hidden="true"></span>
+    </button>
+    <button
+      if.bind="controls"
+      class="btn-outline btn-icon"
+      type="button"
+      data-bs-target.one-time="target"
+      data-bs-slide="next"
+    >
       <span class="carousel-icon-next" aria-hidden="true"></span>
       <span class="visually-hidden">Next</span>
     </button>
