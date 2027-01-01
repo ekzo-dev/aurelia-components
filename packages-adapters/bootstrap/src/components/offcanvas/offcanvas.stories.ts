@@ -7,8 +7,8 @@ const meta = {
   component: BsOffcanvas,
   render: () => ({
     template: `<div>
-    <button bs-button click.trigger="offcanvas.toggle()">Open offcanvas</button>
-    <bs-offcanvas view-model.ref="offcanvas"
+    <button type="button" bs-button click.trigger="offcanvas.show()">Open offcanvas</button>
+    <bs-offcanvas component.ref="offcanvas"
       title.bind="title"
       scroll.bind="scroll"
       responsive.bind="responsive"
@@ -16,12 +16,12 @@ const meta = {
       placement.bind="placement"
       keyboard.bind="keyboard"
     >
-        <p>Some text as placeholder. In real life you can have the elements you have chosen. Like, text, images, lists, etc.</p>
-          <button bs-button="secondary" bs-dropdown-toggle>Hide this way</button>
-          <bs-dropdown-menu dark>
-            <a bs-dropdown-item click.trigger="offcanvas.toggle()">Hide</a>
-            <a bs-dropdown-item="disabled.bind: true">Disabled action</a>
-        </bs-dropdown-menu>
+      <p>Set a responsive breakpoint to show this content inline on wider screens.</p>
+      <button type="button" bs-button="secondary" bs-dropdown-toggle>Hide this way</button>
+      <bs-dropdown-menu dark>
+        <button type="button" bs-dropdown-item click.trigger="offcanvas.hide()">Hide</button>
+        <button type="button" bs-dropdown-item="disabled.bind: true">Disabled action</button>
+      </bs-dropdown-menu>
     </bs-offcanvas>
 </div>`,
   }),

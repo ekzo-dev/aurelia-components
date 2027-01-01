@@ -8,6 +8,10 @@ import { bindable, customElement } from 'aurelia';
   template,
 })
 export class BsPaginationItem {
+  /** Accessible name when the projected content is an icon. */
+  @bindable()
+  label?: string;
+
   @bindable(coerceBoolean)
   disabled: boolean = false;
 

@@ -5,7 +5,7 @@ import Tab from 'bootstrap/js/dist/tab.js';
 import { TOGGLE } from '../../constants';
 import { BaseAttribute } from '../base-attribute';
 
-@customAttribute('bs-tab-pane')
+@customAttribute({ name: 'bs-tab-pane', defaultProperty: 'for' })
 export class BsTabPane extends BaseAttribute {
   @bindable()
   for!: string;
@@ -13,7 +13,8 @@ export class BsTabPane extends BaseAttribute {
   @bindable(coerceBoolean)
   fade: boolean = true;
 
-  private tab?: HTMLElement;
+  private _tab?: HTMLElement;
+  private _initiallyActive = false;
 
   attaching() {
     super.attaching();
@@ -24,12 +25,12 @@ export class BsTabPane extends BaseAttribute {
   }
 
   attached() {
-    this.createTab();
+    this._createTab();
   }
 
   detaching() {
+    this._destroyTab();
     super.detaching();
-    this.destroyTab();
   }
 
   fadeChanged(newValue: boolean) {
@@ -37,33 +38,45 @@ export class BsTabPane extends BaseAttribute {
   }
 
   show() {
-    if (this.tab) void Tab.getOrCreateInstance(this.tab).show();
+    if (this._tab) void Tab.getOrCreateInstance(this._tab).show();
   }
 
   get classes(): string[] {
     return ['tab-pane', this.fade ? '' : 'tab-pane-instant'].filter(Boolean);
   }
 
-  private createTab() {
+  private _createTab() {
     const tab = this.element.ownerDocument.getElementById(this.for);
 
     if (tab) {
       tab.setAttribute(TOGGLE, 'tab');
       tab.setAttribute('data-bs-target', `#${this.element.id}`);
+      tab.setAttribute('aria-controls', this.element.id);
 
-      if (tab.classList.contains('active')) {
-        this.setClass(['show', 'active']);
-      }
+      this._initiallyActive = tab.classList.contains('active');
+      this.setClass(['show', 'active'], this._initiallyActive);
 
-      this.tab = tab;
+      // The data API's window.load scan misses panes mounted by the router.
+      // Initialize keyboard navigation and ARIA before the first interaction.
+      Tab.getOrCreateInstance(tab);
+      this._tab = tab;
     } else {
       console.error(`Tab nav-link #${this.for} not found for tab-pane`);
     }
   }
 
-  private destroyTab() {
-    this.tab?.removeAttribute(TOGGLE);
-    if (this.tab) Tab.getInstance(this.tab)?.dispose();
-    this.tab = undefined;
+  private _destroyTab() {
+    if (!this._tab) return;
+    Tab.getInstance(this._tab)?.dispose();
+    this._tab.removeAttribute(TOGGLE);
+    this._tab.removeAttribute('data-bs-target');
+    this._tab.removeAttribute('aria-controls');
+    // A cached view re-applies its initial active binding. Don't leave a
+    // second selected trigger or the previous tab's roving tabindex behind.
+    this._tab.classList.toggle('active', this._initiallyActive);
+    this._tab.removeAttribute('tabindex');
+    this._tab.removeAttribute('aria-selected');
+    this.setClass(['show', 'active'], false);
+    this._tab = undefined;
   }
 }

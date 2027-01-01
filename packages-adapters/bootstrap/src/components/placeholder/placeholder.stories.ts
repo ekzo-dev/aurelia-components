@@ -4,7 +4,7 @@ const meta = {
   component: BsPlaceholder,
   title: 'Bootstrap / Components / Placeholder',
   render: () => ({
-    template: `<div class="d-flex justify-content-around">
+    template: `<div class="d-flex flex-wrap gap-3 justify-content-around">
   <bs-card style="width: 18rem">
     <svg class="card-img-top" width="100%" height="180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder" preserveAspectRatio="xMidYMid slice" focusable="false">
       <title>Placeholder</title>
@@ -16,7 +16,7 @@ const meta = {
       <button bs-button>Go somewhere</button>
     </bs-card-body>
   </bs-card>
-  <bs-card style="width: 18rem">
+  <bs-card aria-hidden="true" style="width: 18rem">
     <svg class="card-img-top" width="100%" height="180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Placeholder" preserveAspectRatio="xMidYMid slice" focusable="false">
       <title>Placeholder</title>
       <rect width="100%" height="100%" fill="#868e96"></rect>
@@ -32,7 +32,7 @@ const meta = {
         <span class="col-6" bs-placeholder="animation.bind: animation; size.bind: size"></span>
         <span class="col-8" bs-placeholder="animation.bind: animation; size.bind: size"></span>
       </p>
-      <a href="#" tabindex="-1" class="col-6" bs-button="disabled: true" bs-placeholder="animation.bind: animation; size.bind: size"></a>
+      <button type="button" disabled class="col-6" bs-button bs-placeholder="animation.bind: animation; size.bind: size"></button>
     </bs-card-body>
   </bs-card>
 </div>`,

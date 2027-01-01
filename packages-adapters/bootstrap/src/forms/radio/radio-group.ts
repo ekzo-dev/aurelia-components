@@ -1,12 +1,13 @@
 import template from './radio-group.html';
 
-import { coerceBoolean, Iterable } from '@ekzo-dev/toolkit';
-import { bindable, BindingMode, customElement } from 'aurelia';
+import { coerceBoolean } from '@ekzo-dev/toolkit';
+import { bindable, BindingMode, children, customElement, watch } from 'aurelia';
 
 import { ButtonVariant } from '../../components';
 import { Size } from '../../types';
 import { uniqueId } from '../../utils';
 import { BaseField } from '../base-field';
+import { normalizeOptions } from '../options';
 
 import { BsRadio } from './radio';
 
@@ -19,7 +20,7 @@ export interface IRadioOption<T = unknown> {
 @customElement({
   name: 'bs-radio-group',
   template,
-  dependencies: [Iterable, BsRadio],
+  dependencies: [BsRadio],
 })
 export class BsRadioGroup extends BaseField {
   @bindable({ mode: BindingMode.twoWay })
@@ -43,27 +44,33 @@ export class BsRadioGroup extends BaseField {
   @bindable()
   buttonVariant: ButtonVariant = 'primary';
 
+  @children('bs-radio')
+  private readonly _radios!: readonly BsRadio[];
+
+  // Watch the option keys, not DOM mutations: a surviving radio can become
+  // invalid when a peer changes even if the checked value stays the same.
+  @watch((group: BsRadioGroup) => group.required && group.radioOptions.map((option) => option.value))
+  membershipChanged(): void {
+    // Repeated rows may move; let each bound field recheck after rendering.
+    for (const radio of this._radios) radio.refreshValidation();
+  }
+
   binding() {
     this.name ??= uniqueId();
   }
 
   get radioOptions(): IRadioOption[] {
-    let { options } = this;
+    return normalizeOptions(this.options);
+  }
 
-    // check object
-    if (options instanceof Object && options.constructor === Object) {
-      options = Object.entries(options);
-    }
+  // Show one message, at the end of the group. A disabled radio has no
+  // native validation message, even when the group requires a selection.
+  get feedbackIndex(): number {
+    const options = this.radioOptions;
+    let index = options.length - 1;
 
-    // check entries
-    // @ts-ignore
-    if (Array.isArray(options[0])) {
-      return (options as Array<readonly [unknown, string]>).map(([k, v]) => ({
-        value: k,
-        text: v,
-      }));
-    }
+    while (index >= 0 && options[index].disabled) index--;
 
-    return options as IRadioOption[];
+    return index < 0 ? options.length - 1 : index;
   }
 }

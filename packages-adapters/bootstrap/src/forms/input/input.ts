@@ -44,16 +44,9 @@ export class BsInput extends BaseField implements HTMLInputBase {
   @bindable(coerceBoolean)
   multiple: boolean = false;
 
-  @bindable(coerceBoolean)
-  disabled: boolean = false;
-
   @bindable()
   pattern?: string;
 
-  /**
-   * property is named like this to avoid collision with IActivationHooks['accept']
-   * TODO: rename after https://github.com/aurelia/aurelia/issues/2383
-   */
   @bindable()
   accept?: string;
 
@@ -61,13 +54,7 @@ export class BsInput extends BaseField implements HTMLInputBase {
   floatingLabel: boolean = this.config.floatingLabels;
 
   @bindable()
-  get placeholder(): string | undefined {
-    // https://getbootstrap.com/docs/6.0/forms/floating-labels/#example
-    return !this._placeholder && this.floatingLabel ? ' ' : this._placeholder;
-  }
-  set placeholder(value: string) {
-    this._placeholder = value;
-  }
+  placeholder?: string;
 
   @bindable(coerceBoolean)
   readonly: boolean = false;
@@ -84,26 +71,11 @@ export class BsInput extends BaseField implements HTMLInputBase {
   @bindable()
   autocomplete?: string;
 
-  datalistId: string = uniqueId();
-
-  private _placeholder?: string;
-
-  bound() {
-    super.bound();
-    this.datalistChanged(this.datalist);
-  }
-
-  datalistChanged(newValue?: string[], oldValue?: string[]): void {
-    if (newValue != null) {
-      this.control.setAttribute('list', this.datalistId);
-    } else if (oldValue) {
-      this.control.removeAttribute('list');
-    }
-  }
+  readonly datalistId: string = uniqueId();
 
   valueChanged(): void {
-    if (this.control.type === 'file') {
-      this.files = this.control.files!;
+    if (this.control?.type === 'file') {
+      this.files = this.control.files ?? undefined;
     }
   }
 

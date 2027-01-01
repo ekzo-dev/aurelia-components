@@ -3,9 +3,27 @@ import '@ekzo-dev/bootstrap/styles.css';
 import '@ekzo-dev/bootstrap-addons/styles.css';
 
 import { DialogService, IDialogController } from '@aurelia/dialog';
-import { BootstrapConfiguration, type BsModal, DialogConfigurationBootstrapModal } from '@ekzo-dev/bootstrap';
+import {
+  BootstrapConfiguration,
+  type BsModal,
+  type BsOffcanvas,
+  DialogConfigurationBootstrapModal,
+  type DialogOptionsBootstrapOffcanvas,
+  DialogRendererBootstrapOffcanvas,
+} from '@ekzo-dev/bootstrap';
 import { BsSelectDropdown } from '@ekzo-dev/bootstrap-addons/select-dropdown';
 import Aurelia, { bindable, customElement, resolve } from 'aurelia';
+
+const drawer = {
+  renderer: DialogRendererBootstrapOffcanvas,
+  options: {
+    title: 'Workshop',
+    placement: 'end',
+    backdrop: 'static',
+    // Old settings may include a breakpoint. Only a bs-offcanvas element can become inline.
+    responsive: 'md',
+  } satisfies DialogOptionsBootstrapOffcanvas,
+};
 
 @customElement({
   name: 'workshop-plan',
@@ -40,12 +58,22 @@ class ScheduleReview {
   template: `<h1>Workshop schedule</h1>
     <label><input type="checkbox" checked.bind="full"> Full schedule</label>
     <label><input type="checkbox" checked.bind="bodyOnly"> Scroll body only</label>
+    <label><input type="checkbox" checked.bind="disableEscape"> Disable Escape on elements</label>
     <p>
       <button type="button" bs-button click.trigger="open()">Use renderer</button>
       <button type="button" bs-button click.trigger="modal.show()">Use element</button>
+      <button type="button" bs-button click.trigger="open(true)">Use drawer</button>
     </p>
     <output>Saved room: \${saved}</output>
-    <bs-modal component.ref="modal" title="Workshop" scrollable.bind="bodyOnly">
+    <button type="button" bs-button="outline-secondary" click.trigger="editNotes(notes, draft)">Edit notes</button>
+    <bs-offcanvas component.ref="notes" responsive="md" title="Schedule notes" keyboard.bind="keyboard">
+      <div class="form-field">
+        <label for="notes">Notes</label>
+        <textarea id="notes" ref="draft" class="form-control"></textarea>
+      </div>
+    </bs-offcanvas>
+    <bs-modal component.ref="modal" scrollable.bind="bodyOnly" keyboard.bind="keyboard">
+      <span au-slot="title">Workshop schedule</span>
       <workshop-plan full.bind="full" component.ref="plan"></workshop-plan>
       <button type="button" class="mt-3" bs-button click.trigger="save(plan.room, modal)">Save</button>
       <button au-slot="footer" type="button" bs-button="outline-secondary" click.trigger="modal.hide()">Close schedule</button>
@@ -54,20 +82,32 @@ class ScheduleReview {
 class WorkshopDesk {
   full = true;
   bodyOnly = false;
+  disableEscape = false;
   saved = 0;
   private readonly _dialogs = resolve(DialogService);
+
+  get keyboard(): boolean | undefined {
+    // Let the component supply its own default when the override is cleared.
+    return this.disableEscape ? false : undefined;
+  }
+
+  async editNotes(notes: BsOffcanvas, draft: HTMLTextAreaElement): Promise<void> {
+    await notes.show();
+    draft.focus();
+  }
 
   save(room: number, modal: BsModal): void {
     this.saved = room;
     void modal.hide();
   }
 
-  async open(): Promise<void> {
+  async open(useDrawer = false): Promise<void> {
+    const modal = { options: { title: 'Workshop', size: 'xl', scrollable: this.bodyOnly || undefined } } as const;
     const { dialog, wasCancelled } = await this._dialogs.open({
       component: () => ScheduleReview,
       model: this.full,
       rejectOnCancel: false,
-      options: { title: 'Workshop', size: 'xl', scrollable: this.bodyOnly || undefined },
+      ...(useDrawer ? drawer : modal),
     });
 
     if (wasCancelled) return;

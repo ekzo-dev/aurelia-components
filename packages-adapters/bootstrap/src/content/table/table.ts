@@ -35,43 +35,55 @@ export class BsTable implements ICustomElementViewModel {
   @bindable()
   responsive?: Breakpoint | 'always';
 
-  table!: HTMLTableElement;
+  table: HTMLTableElement | null = null;
 
   readonly element = resolve(HTMLElement);
 
-  attached() {
-    this.table = this.element.querySelector('table')!;
+  private _applied: string[] = [];
 
-    this.table.classList.add('table');
-    Object.keys((this as ICustomElementViewModel).$controller!.definition.bindables).forEach((name) => {
-      this.propertyChanged(name as keyof this, this[name as keyof this]);
-    });
+  attached(): void {
+    this.syncTable();
   }
 
-  propertyChanged(name: keyof this, value: unknown, previous?: unknown): void {
-    switch (name) {
-      case 'size':
-        this.toggleClass('sm', value === 'sm');
-        break;
-
-      case 'variant':
-        if (previous) this.table.classList.remove(theme(String(previous)));
-        if (value) this.table.classList.add(theme(String(value)));
-        break;
-
-      case 'responsive':
-        break;
-
-      default:
-        this.toggleClass(name === 'stripedColumns' ? 'striped-columns' : name.toString(), Boolean(value));
-    }
+  detaching(): void {
+    this._removeClasses();
+    this.table = null;
   }
 
   get classes(): string {
     return responsiveClass('table-responsive', this.responsive);
   }
 
-  private toggleClass(name: string, force?: boolean): void {
-    this.table.classList.toggle(`table-${name}`, force);
+  syncTable(): void {
+    this._removeClasses();
+    this.table = this.element.querySelector('table');
+    this.propertyChanged();
+  }
+
+  propertyChanged(): void {
+    const table = this.table;
+
+    if (!table) return;
+
+    // Keep classes supplied by the projected table, including Bootstrap utilities.
+    this._removeClasses();
+    this._applied = [
+      'table',
+      this.bordered ? 'table-bordered' : '',
+      this.striped ? 'table-striped' : '',
+      this.stripedColumns ? 'table-striped-columns' : '',
+      this.hover ? 'table-hover' : '',
+      this.borderless ? 'table-borderless' : '',
+      this.size === 'sm' ? 'table-sm' : '',
+      this.variant ? theme(this.variant) : '',
+    ].filter((token) => token && !table.classList.contains(token));
+    table.classList.add(...this._applied);
+  }
+
+  private _removeClasses(): void {
+    if (!this._applied.length) return;
+
+    this.table?.classList.remove(...this._applied);
+    this._applied = [];
   }
 }

@@ -15,7 +15,6 @@ const meta = {
       options.bind='options'
       multiple.bind='multiple'
       floating-label.bind='floatingLabel'
-      size.bind='size'
       bs-size.bind='bsSize'
       autocomplete.bind='autocomplete'
       matcher.bind='matcher'
@@ -38,7 +37,6 @@ const meta = {
     options: { control: 'object' },
     multiple: { control: 'boolean' },
     floatingLabel: { control: 'boolean' },
-    size: { control: 'number' },
     bsSize: {
       control: 'select',
       options: ['sm', 'lg'],

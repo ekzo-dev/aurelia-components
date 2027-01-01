@@ -122,6 +122,37 @@ test('searching multiple choices does not toggle the first checkbox', async ({ p
   await expect(seats).toHaveValue('Seat 12');
 });
 
+test('checkbox navigation skips unavailable seats and Enter does not reserve them', async ({ page }) => {
+  await page.goto('/controls.html');
+  const form = page.locator('form').filter({ hasText: 'Reserve seats' });
+  const seats = form.getByRole('combobox', { name: 'Seats' });
+  const seat = (n) => form.getByRole('checkbox', { name: 'Seat ' + n, exact: true });
+  await expect(form.locator('bs-select-dropdown.form-field')).toHaveCSS('display', 'grid');
+  await seats.press('ArrowDown');
+  await expect(seat(1)).toBeFocused();
+  await expect(seat(2)).toBeDisabled();
+  await page.keyboard.press('ArrowDown');
+  await expect(seat(3)).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Enter');
+  await expect(form.getByRole('status')).toBeEmpty();
+  await expect(seats).toHaveValue('Seat 3');
+  await page.keyboard.press('ArrowUp');
+  await expect(seat(1)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(seat(12)).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(seat(1)).toBeFocused();
+  // The entire highlighted row, not just its text, activates the checkbox.
+  await page.evaluate(async () => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+  const box = await seat(1).locator('..').boundingBox();
+  await page.mouse.click(box.x + box.width - 6, box.y + box.height / 2);
+  await expect(seats).toHaveValue('Seat 3, Seat 1');
+  await page.keyboard.press('Escape');
+  await form.getByRole('button', { name: 'Reserve seats' }).click();
+  await expect(form.getByRole('status')).toHaveText('Reserved: 3, 1');
+});
+
 test('menu consumes Escape first, pending cancellation may be refused, then reopened', async ({ page }) => {
   await page.goto('/choices.html');
   const opener = page.getByRole('button', { name: 'Choose room' });

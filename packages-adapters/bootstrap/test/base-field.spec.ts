@@ -15,6 +15,12 @@ const fixtures: Array<{ stop(dispose?: boolean): void | Promise<void> }> = [];
 class Host {
   field!: BaseField;
   minimum?: number = 0;
+  attrs: { name?: string; form?: string; type?: string; list?: string[] } = {
+    name: 'contact',
+    form: 'external',
+    type: 'email',
+    list: ['guest@example.org'],
+  };
 }
 
 async function mount(template = '<bs-input component.ref="field"></bs-input>', htmlValidationMessages = true) {
@@ -33,6 +39,60 @@ afterEach(async () => {
 });
 
 describe('field validation', () => {
+  it('distinguishes native sizes from the visual textarea variant', async () => {
+    const { appHost } = await mount(
+      '<bs-input type="email" multiple size="8"></bs-input><bs-select size="3"></bs-select><bs-textarea size="sm"></bs-textarea>'
+    );
+    const input = appHost.querySelector('input');
+    const textarea = appHost.querySelector('textarea');
+
+    expect(input?.multiple).toBe(true);
+    expect(input?.size).toBe(8);
+    expect(appHost.querySelector('select')?.size).toBe(3);
+    expect(textarea?.classList.contains('form-control-sm')).toBe(true);
+    expect(textarea?.hasAttribute('size')).toBe(false);
+  });
+
+  it('applies initial constraints without reporting synthetic changes to a subclass', async () => {
+    const changed = jest.spyOn(BsInput.prototype, 'propertyChanged');
+
+    try {
+      const { component } = await mount('<bs-input component.ref="field" required minlength="2"></bs-input>');
+
+      expect(component.field.control.required).toBe(true);
+      expect(component.field.control.minLength).toBe(2);
+      // The resulting validation message is a real change, the initial
+      // required and minlength bindings are not.
+      const keys = changed.mock.calls.map(([key]) => key);
+
+      expect(keys).not.toContain('required');
+      expect(keys).not.toContain('minlength');
+    } finally {
+      changed.mockRestore();
+    }
+  });
+
+  it('returns a cached control to its enclosing form without stale attributes', async () => {
+    const fixture = await mount(
+      '<form id="external"></form><form id="local"><bs-input component.ref="field" ' +
+        'name.bind="attrs.name" form.bind="attrs.form" type.bind="attrs.type" datalist.bind="attrs.list"></bs-input></form>'
+    );
+    const { control } = fixture.component.field;
+
+    expect(control.form?.id).toBe('external');
+    expect(control.type).toBe('email');
+    expect(control.list?.options).toHaveLength(1);
+    await fixture.stop();
+    fixture.component.attrs = {};
+    await fixture.au.start();
+    await tasksSettled();
+    expect(fixture.component.field.control).toBe(control);
+    expect(control.form?.id).toBe('local');
+    expect(control.name).toBe('');
+    expect(control.type).toBe('text');
+    expect(control.hasAttribute('list')).toBe(false);
+  });
+
   it('restores the native error when a custom error is cleared', async () => {
     const { component, appHost } = await mount('<bs-input component.ref="field" required></bs-input>');
     const { field } = component;

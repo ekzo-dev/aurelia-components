@@ -6,7 +6,17 @@ export default defineConfig({
   build: {
     sourcemap: true,
     rollupOptions: {
-      input: ['index.html', 'basic.html', 'choices.html', 'controls.html', 'navigation.html', 'dialogs.html'],
+      input: [
+        'index.html',
+        'basic.html',
+        'actions.html',
+        'fields.html',
+        'travel-time.html',
+        'choices.html',
+        'controls.html',
+        'navigation.html',
+        'dialogs.html',
+      ],
     },
   },
 });

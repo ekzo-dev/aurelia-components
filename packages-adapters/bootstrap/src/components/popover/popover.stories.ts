@@ -8,9 +8,10 @@ const meta = {
   title: 'Bootstrap / Components / Popover',
   component: BsPopover,
   render: () => ({
-    template: `<div class="container text-center"><br><br><br><br><br><br>
-    <button bs-button bs-popover="title.bind: title; content.bind: content; placement.bind: placement; trigger.bind: trigger; html.bind: html">Open popover</button>
-</div>`,
+    template: `<button type="button" bs-button
+      bs-popover="title.bind: title; content.bind: content; placement.bind: placement; trigger.bind: trigger; html.bind: html">
+      Open popover
+    </button>`,
   }),
   parameters: {
     actions: {
@@ -45,11 +46,6 @@ export const Overview = {
 };
 
 export const HtmlInPopover = {
-  render: () => ({
-    template: `<div class="container text-center"><br><br><br><br><br><br>
-    <button bs-button bs-popover="title.bind: title; content.bind: content; placement.bind: placement; trigger.bind: trigger; html.bind: html">Open popover</button>
-</div>`,
-  }),
   args: {
     title: 'Popover title',
     content: "And here's <em><u>some</u> amazing</em> content. <strong>It's very engaging</strong>. Right?",

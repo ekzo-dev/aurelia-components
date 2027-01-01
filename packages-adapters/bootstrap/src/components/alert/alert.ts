@@ -22,37 +22,17 @@ export class BsAlert implements ICustomElementViewModel {
 
   readonly theme = theme;
 
-  #alert?: Alert;
-
   constructor(protected readonly element: HTMLElement = resolve(HTMLElement)) {}
 
-  attaching() {
-    this.#createAlert();
-  }
-
   detaching() {
-    this.#destroyAlert();
-  }
-
-  dismissibleChanged() {
-    this.#destroyAlert();
-    this.#createAlert();
+    // Bootstrap removes the node and disposes itself after closing. Aurelia
+    // can also detach it mid-transition and reuse that same node later.
+    Alert.getInstance(this.element)?.dispose();
+    this.element.classList.remove('hiding');
   }
 
   close(): void {
-    void this.#alert?.close();
-  }
-
-  #createAlert() {
-    if (this.dismissible) {
-      this.#alert = new Alert(this.element);
-    }
-  }
-
-  #destroyAlert() {
-    if (this.#alert) {
-      this.#alert.dispose();
-      this.#alert = undefined;
-    }
+    if (!this.dismissible || !this.element.isConnected || this.element.classList.contains('hiding')) return;
+    void Alert.getOrCreateInstance(this.element).close();
   }
 }

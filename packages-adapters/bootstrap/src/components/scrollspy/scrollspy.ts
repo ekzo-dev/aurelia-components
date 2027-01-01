@@ -43,7 +43,8 @@ export class BsScrollspy implements ICustomAttributeViewModel {
     this.#destroyScrollSpy();
   }
 
-  propertyChanged() {
+  propertyChanged(name: keyof this) {
+    if (!this.#scrollspy || name === 'offset' || name === 'method') return;
     this.#destroyScrollSpy();
     this.#createScrollSpy();
   }

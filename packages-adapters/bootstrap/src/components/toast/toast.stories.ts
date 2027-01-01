@@ -7,9 +7,9 @@ const meta = {
   component: BsToast,
   render: () => ({
     template: `<div>
-    <button bs-button click.trigger="toast.show()">Open toast</button>
-    <bs-toast-container class="position-fixed bottom-0 end-0 p-3">
-      <bs-toast view-model.ref="toast"
+    <button type="button" bs-button click.trigger="toast.show()">Open toast</button>
+    <bs-toast-container class="position-fixed bottom-0 end-0 p-3" aria-live="polite" aria-atomic="true">
+      <bs-toast component.ref="toast"
         header.bind="header"
         animation.bind="animation"
         autohide.bind="autohide"

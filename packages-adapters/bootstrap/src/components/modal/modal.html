@@ -1,6 +1,6 @@
-<dialog ref="root" class.bind="classes" aria-label.bind="title">
+<dialog ref="_root" class.bind="classes" aria-labelledby.one-time="titleId">
   <div class="dialog-header">
-    <h2 class="dialog-title"><au-slot name="title">${title}</au-slot></h2>
+    <h2 id.one-time="titleId" class="dialog-title"><au-slot name="title">${title}</au-slot></h2>
     <button type="button" bs-close-button click.trigger="hide()" aria-label.bind="closeLabel"></button>
   </div>
   <div class="dialog-body"><au-slot></au-slot></div>

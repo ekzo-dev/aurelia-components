@@ -2,25 +2,13 @@ import template from './duration-input.html';
 
 import { BaseField, Size } from '@ekzo-dev/bootstrap/fields';
 import { coerceBoolean } from '@ekzo-dev/toolkit';
-import { Temporal } from '@js-temporal/polyfill';
-import { bindable, BindingMode, customElement } from 'aurelia';
+import { bindable, BindingMode, customElement, queueTask, watch } from 'aurelia';
 
-type Writable<T> = {
-  -readonly [P in keyof T]: T[P];
-};
-type Duration = Writable<
-  Partial<Pick<Temporal.Duration, 'years' | 'months' | 'days' | 'hours' | 'minutes' | 'seconds'>>
->;
-type DurationLabels = {
-  [K in keyof Duration]: string;
-};
+import { durationKeys, type DurationUnit, formatUnits, readDuration, readLiteral } from './duration';
 
-const durationKeys: (keyof Duration)[] = ['years', 'months', 'days', 'hours', 'minutes', 'seconds'] as const;
+type DurationLabels = Partial<Record<DurationUnit, string>>;
+const formatError = 'Enter an ISO 8601 duration, for example PT30M.';
 
-/**
- * https://github.com/whatwg/html/issues/5488
- * https://github.com/tc39/proposal-intl-duration-format
- */
 @customElement({
   name: 'bs-duration-input',
   template,
@@ -28,21 +16,17 @@ const durationKeys: (keyof Duration)[] = ['years', 'months', 'days', 'hours', 'm
 export class BsDurationInput extends BaseField implements EventListenerObject {
   @bindable({ mode: BindingMode.twoWay })
   get value(): string {
-    const { duration } = this;
-
-    if (durationKeys.every((v) => duration[v] == null || duration[v].toString() === '')) {
-      return '';
-    }
-
-    return Temporal.Duration.from(duration).toString();
+    return this.unitValue ?? this._draft.value;
   }
   set value(value: unknown) {
-    if (value == null || value === '') {
-      this.duration = {};
-    } else {
-      this._parseDuration(value.toString());
-    }
+    const text = value == null ? '' : String(value);
+
+    // An echo from a two-way binding must not swap the editor mid-keystroke.
+    if (this.literal !== text) this._draft = readDuration(text);
   }
+
+  @bindable()
+  invalidDurationMessage = formatError;
 
   @bindable()
   bsSize?: Size;
@@ -50,11 +34,24 @@ export class BsDurationInput extends BaseField implements EventListenerObject {
   @bindable(coerceBoolean)
   floatingLabel: boolean = this.config.floatingLabels;
 
-  duration: Duration = {};
+  readonly units = durationKeys;
+  readonly unitNames = this.#getLabels('long');
+  labels = this.#getLabels('narrow');
 
-  labels: DurationLabels = this.#getLabels();
+  private _draft = readDuration('');
+  #customError = '';
 
-  controls!: NodeListOf<HTMLInputElement>;
+  get duration() {
+    return this._draft.kind === 'units' ? this._draft.units : undefined;
+  }
+
+  get literal(): string | undefined {
+    return this._draft.kind === 'literal' ? this._draft.value : undefined;
+  }
+
+  get controls(): NodeListOf<HTMLInputElement> {
+    return this.host.querySelectorAll('fieldset input[type=number]');
+  }
 
   get classes(): string {
     return [
@@ -67,81 +64,95 @@ export class BsDurationInput extends BaseField implements EventListenerObject {
       .join(' ');
   }
 
-  attaching() {
-    super.attaching();
-    this.controls = this.host.querySelectorAll('input[type=number]');
-    this.controls.forEach((control) => {
-      control.addEventListener('keypress', this);
-      control.addEventListener('paste', this);
-    });
+  get unitValue(): string | undefined {
+    return this.duration && formatUnits(this.duration);
   }
 
-  detaching() {
-    this.controls.forEach((control) => {
-      control.removeEventListener('keypress', this);
-      control.removeEventListener('paste', this);
-    });
+  get malformed(): boolean {
+    return this._draft.kind === 'literal' ? this._draft.malformed : this.unitValue === undefined;
+  }
+
+  // An out-of-range edit isn't a clear. Keep the last accepted value
+  // until the units are corrected or explicitly emptied.
+  @watch('unitValue')
+  rememberUnits(value: unknown): void {
+    if (this._draft.kind === 'units' && typeof value === 'string') this._draft.value = value;
+  }
+
+  @watch((field: BsDurationInput) => field.malformed && field.invalidDurationMessage)
+  updateValidity(): void {
+    // An empty localization must not clear a real format error.
+    const message = this.malformed ? this.invalidDurationMessage || formatError : '';
+
+    super.setCustomValidity(this.#customError || message);
+  }
+
+  bound(): void {
+    super.bound();
+    this.updateValidity();
+  }
+
+  override setCustomValidity(error: string): void {
+    this.#customError = error;
+    this.updateValidity();
+  }
+
+  editLiteral(): void {
+    if (this.literal === undefined || this.disabled) return;
+    this._draft = readLiteral(this.control.value);
+    this.updateValidity();
   }
 
   handleEvent(event: KeyboardEvent | ClipboardEvent): void {
-    const data = event instanceof KeyboardEvent ? event.key : event.clipboardData!.getData('text');
+    if (this.disabled) return;
 
-    // don't allow non-numeric values
-    if (!/^\d+$/.test(data)) {
-      event.preventDefault();
-    }
-
-    // allow pasting full duration value, e.g. P2YT2H
-    if (event instanceof ClipboardEvent && data.startsWith('P')) {
-      this._parseDuration(data);
+    if (event instanceof KeyboardEvent) {
+      if (event.key.length === 1 && !/^\d$/.test(event.key)) event.preventDefault();
+    } else {
+      this.#paste(event);
     }
   }
 
-  focus() {
-    this.controls.item(0).focus();
+  focus(): void {
+    if (this.literal === undefined) this.controls.item(0)?.focus();
+    else this.control?.focus();
   }
 
-  private _parseDuration(value: string) {
-    try {
-      const duration = Temporal.Duration.from(value);
-      const result: Duration = {};
+  #paste(event: ClipboardEvent): void {
+    const text = event.clipboardData?.getData('text/plain') ?? '';
 
-      durationKeys.forEach((key) => {
-        result[key] = duration[key] ? duration[key] : undefined;
+    if (/^\d+$/.test(text)) return;
+    event.preventDefault();
+    if (!/^[+-]?p/i.test(text)) return;
+    const draft = readDuration(text);
+
+    if (draft.kind === 'literal' && draft.malformed) return;
+
+    // An explicit paste replaces even an invalid unit whose last accepted
+    // value is equal to the paste. A bindable setter can skip equal values.
+    const doc = this.host.ownerDocument;
+    const focused = doc.activeElement;
+
+    this._draft = draft;
+
+    if (draft.kind === 'literal' && this.host.contains(focused)) {
+      queueTask(() => {
+        if (doc.activeElement !== focused && doc.activeElement !== doc.body) return;
+        if (this._draft === draft && this.control?.isConnected && !this.disabled) this.control.focus();
       });
-      this.duration = result;
-    } catch (error) {
-      if (error instanceof RangeError) {
-        console.warn(`[bs-duration-input] ${error.message}`);
-        this.duration = {};
-      } else {
-        throw error;
-      }
     }
   }
 
-  #getLabels(): DurationLabels {
-    // @ts-ignore
-    const str: string = new Intl['DurationFormat'](navigator.language, { style: 'narrow' }).format({
-      years: 1,
-      months: 1,
-      days: 1,
-      hours: 1,
-      minutes: 1,
-      seconds: 1,
-    });
-    const labels: string[] = str
-      .split('1')
-      .slice(1)
-      .map((n) => n.trim());
+  #getLabels(unitDisplay: 'long' | 'narrow'): DurationLabels {
+    const labels: DurationLabels = {};
 
-    return {
-      years: labels[0],
-      months: labels[1],
-      days: labels[2],
-      hours: labels[3],
-      minutes: labels[4],
-      seconds: labels[5],
-    };
+    for (const key of durationKeys) {
+      const unit = key.slice(0, -1);
+      const format = new Intl.NumberFormat(navigator.language, { style: 'unit', unit, unitDisplay });
+
+      labels[key] = format.formatToParts(1).find((part) => part.type === 'unit')?.value ?? unit;
+    }
+
+    return labels;
   }
 }

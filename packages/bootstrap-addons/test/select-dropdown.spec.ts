@@ -1,10 +1,13 @@
-import { ProxyObservable, tasksSettled } from '@aurelia/runtime';
+import { tasksSettled } from '@aurelia/runtime';
 import { BootstrapConfiguration } from '@ekzo-dev/bootstrap';
-import { valueConverter } from 'aurelia';
+import { queueTask, valueConverter } from 'aurelia';
 
 import { createFixture } from '@aurelia/testing';
 
 import { BsSelectDropdown } from '../src/forms/select-dropdown';
+
+const clearSelector = '.btn-close';
+const searchSelector = 'input[type=search]';
 
 type StoppableFixture = {
   stop(dispose?: boolean): void | Promise<void>;
@@ -100,6 +103,52 @@ describe('bs-select-dropdown', () => {
     expect(items(fixture.appHost).map((item) => item.textContent.trim())).toStrictEqual(['Alpha', 'Bravo', 'Charlie']);
   });
 
+  it('keeps native select-only attributes off the caption and restores its own autocomplete default', async () => {
+    const { component, appHost } = await mountSelect();
+    const { dropdown } = component;
+    const input = control(appHost);
+
+    dropdown.size = 3;
+    dropdown.multiple = true;
+    dropdown.autocomplete = 'country';
+    await tasksSettled();
+    expect(input.autocomplete).toBe('country');
+    expect(input.hasAttribute('size')).toBe(false);
+    expect(input.multiple).toBe(false);
+    dropdown.autocomplete = undefined;
+    await tasksSettled();
+    expect(input.autocomplete).toBe('off');
+  });
+
+  it.each([false, true])('keeps empty group names and current option availability (multiple=%s)', async (multiple) => {
+    const option = { value: 'a', text: 'Alpha', group: '', disabled: false };
+    const grouped = { value: 'b', text: 'Bravo', group: 'Other', disabled: true };
+    const { appHost, component } = await mountSelect((host) => {
+      host.multiple = multiple;
+      host.value = multiple ? ['a'] : 'a';
+      host.options = [option, grouped];
+    });
+
+    await open(appHost);
+    const choices = () =>
+      Array.from(
+        menu(appHost).querySelectorAll<HTMLButtonElement | HTMLInputElement>('button.menu-item, input[type=checkbox]')
+      );
+
+    expect(control(appHost).value).toBe('Alpha');
+    expect(choices().map((choice) => choice.disabled)).toStrictEqual([false, true]);
+    option.disabled = true;
+    grouped.disabled = false;
+    await tasksSettled();
+    expect(choices().map((choice) => choice.disabled)).toStrictEqual([true, false]);
+    choices()[0].click();
+    expect(component.changes).toStrictEqual([]);
+    choices()[1].click();
+    await tasksSettled();
+    expect(component.value).toStrictEqual(multiple ? ['a', 'b'] : 'b');
+    expect(component.changes).toHaveLength(1);
+  });
+
   it.each([
     { empty: undefined, choice: null },
     { empty: null, choice: undefined },
@@ -134,7 +183,7 @@ describe('bs-select-dropdown', () => {
     expect(input.value).toBe('Unassigned');
     expect(items(appHost)[0].classList.contains('active')).toBe(true);
 
-    const [clear] = appHost.querySelectorAll<HTMLButtonElement>('.btn-close');
+    const [clear] = appHost.querySelectorAll<HTMLButtonElement>(clearSelector);
 
     clear.click();
     await tasksSettled();
@@ -253,7 +302,7 @@ describe('bs-select-dropdown', () => {
 
     component.options = [{ value: current, text: 'Current option' }];
     await tasksSettled();
-    expect(ProxyObservable.unwrap(component.value)).toBe(current);
+    expect(component.value).toBe(current);
     expect(control(appHost).value).toBe('Current option');
     expect(component.changes).toStrictEqual([]);
   });
@@ -272,6 +321,89 @@ describe('bs-select-dropdown', () => {
     expect(component.value).toBeUndefined();
   });
 
+  it('reconciles consecutive missing keys even when the caption never changes', async () => {
+    const { component } = await mountSelect();
+
+    for (const key of ['first', 'second']) {
+      component.value = key;
+      await tasksSettled();
+      expect(component.value).toBeUndefined();
+    }
+
+    expect(component.changes).toEqual([]);
+  });
+
+  it('reconciles a new key in the same option without a render read or a caption change', async () => {
+    const option = { value: { id: 1 }, text: 'Same' };
+    const { component } = await mountSelect((host) => {
+      host.value = option.value;
+      host.options = [option];
+      host.matcher = (a, b) => (a as { id: number }).id === (b as { id: number }).id;
+    });
+
+    const next = { id: 1 };
+
+    option.value = next;
+    await tasksSettled();
+    expect(component.value).toBe(next);
+    expect(component.changes).toEqual([]);
+  });
+
+  it('switching a single choice to multiple starts with an array, even without a new value', async () => {
+    const { component } = await mountSelect();
+
+    component.multiple = true;
+    await tasksSettled();
+    expect(component.value).toEqual([]);
+    expect(component.changes).toEqual([]);
+  });
+
+  it('tracks a retained checkbox row when its key changes, without editing the selection', async () => {
+    const option = { value: 0, text: 'Berth' };
+    const { appHost, component } = await mountSelect((host) => {
+      host.multiple = true;
+      host.value = [0];
+      host.options = [option];
+    });
+    const checkbox = menu(appHost).querySelector<HTMLInputElement>('input[type=checkbox]');
+
+    expect(checkbox?.checked).toBe(true);
+    option.value = 1;
+    await tasksSettled();
+    expect(checkbox?.checked).toBe(false);
+    expect(component.value).toEqual([0]);
+    expect(component.changes).toEqual([]);
+  });
+
+  it.each(['options', 'preserve', 'multiple'])(
+    'waits for a queued %s update before publishing a reset',
+    async (step) => {
+      const { component, appHost, observerLocator } = await mountSelect();
+      const observer = observerLocator.getObserver(component, 'value');
+      const writes: unknown[] = [];
+      const subscriber = { handleChange: (value: unknown) => writes.push(value) };
+
+      observer.subscribe(subscriber);
+
+      try {
+        const desired = step === 'multiple' ? ['a'] : 'new';
+
+        component.value = desired;
+        queueTask(() => {
+          if (step === 'options') component.options = [{ value: desired, text: 'New' }];
+          if (step === 'preserve') component.preserveMissingSelection = true;
+          if (step === 'multiple') component.multiple = true;
+        });
+        await tasksSettled();
+        expect(component.value).toBe(desired);
+        expect(writes).toStrictEqual([desired]);
+        expect(control(appHost).value).toBe(step === 'options' ? 'New' : step === 'multiple' ? 'Alpha' : '');
+      } finally {
+        observer.unsubscribe(subscriber);
+      }
+    }
+  );
+
   it('still lets the user pick and clear when preserving a missing selection', async () => {
     const { component, appHost } = await mountSelect((host) => {
       host.preserveMissingSelection = true;
@@ -286,7 +418,7 @@ describe('bs-select-dropdown', () => {
     await tasksSettled();
     expect(component.value).toBe('a');
 
-    const [clear] = appHost.querySelectorAll<HTMLButtonElement>('.btn-close');
+    const [clear] = appHost.querySelectorAll<HTMLButtonElement>(clearSelector);
 
     clear.click();
     await tasksSettled();
@@ -316,10 +448,11 @@ describe('bs-select-dropdown', () => {
     expect(control(appHost).value).toBe('');
   });
 
-  it('never writes a replaced option to the binding, even temporarily', async () => {
+  it.each([false, true])('never writes a replaced option, even temporarily (in place=%s)', async (inPlace) => {
+    const options: [string, string][] = [['1', 'Old']];
     const { component, observerLocator } = await mountSelect((host) => {
       host.value = '1';
-      host.options = [['1', 'Old']];
+      host.options = options;
       host.matcher = (value, option) => Number(value) === Number(option);
     });
     const { dropdown } = component;
@@ -334,7 +467,8 @@ describe('bs-select-dropdown', () => {
     observer.subscribe(subscriber);
 
     try {
-      dropdown.options = [['01', 'New']];
+      if (inPlace) options.splice(0, 1, ['01', 'New']);
+      else dropdown.options = [['01', 'New']];
       expect(dropdown.selectedOption?.text).toBe('New');
       await tasksSettled();
       expect(writes).toStrictEqual(['01']);
@@ -355,6 +489,23 @@ describe('bs-select-dropdown', () => {
     dropdown.multiple = true;
     await tasksSettled();
     expect(dropdown.emptyOption).toBeUndefined();
+  });
+
+  it('does not keep a single-select placeholder or Clear button after switching to an empty list', async () => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.options = [
+        [null, 'All'],
+        ['b', 'Bravo'],
+      ];
+    });
+
+    expect(control(appHost).placeholder).toBe('All');
+    expect(appHost.querySelector(clearSelector)).not.toBeNull();
+    component.multiple = true;
+    component.value = [];
+    await tasksSettled();
+    expect(control(appHost).placeholder).toBe('');
+    expect(appHost.querySelector(clearSelector)).toBeNull();
   });
 
   it('discards a pending reset on unbind and resumes updates on rebind', async () => {
@@ -422,6 +573,54 @@ describe('bs-select-dropdown', () => {
 
     expect(control(fixture.appHost).value).toBe('Bravo');
     expect(fixture.appHost.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1].checked).toBe(true);
+  });
+
+  it('matches retained checkboxes again when only the matcher changes', async () => {
+    const before = [{ id: 1 }];
+    const { appHost, component } = await mountSelect((host) => {
+      host.multiple = true;
+      host.value = before;
+      host.options = [{ value: { id: 1 }, text: 'Cabin' }];
+      host.matcher = (a, b) => (a as { id: number }).id === (b as { id: number }).id;
+    });
+    const checkbox = menu(appHost).querySelector('input');
+
+    expect(checkbox?.checked).toBe(true);
+    component.matcher = undefined;
+    await tasksSettled();
+    expect(control(appHost).value).toBe('');
+    expect(checkbox?.checked).toBe(false);
+    expect(component.value).toBe(before);
+    expect(component.changes).toEqual([]);
+  });
+
+  it('publishes the original key objects without mutating a caller-owned selection', async () => {
+    const a = { id: 0 };
+    const b = { id: 1 };
+    const before = [a];
+    const { appHost, component } = await mountSelect((host) => {
+      host.multiple = true;
+      host.value = before;
+      host.options = [
+        [a, 'First'],
+        [b, 'Second'],
+      ];
+    });
+    const [first, second] = menu(appHost).querySelectorAll('input');
+
+    expect(first.checked).toBe(true);
+    second.click();
+    await tasksSettled();
+    expect(before).toEqual([a]);
+    const after = component.value as unknown[];
+
+    expect(after[0]).toBe(a);
+    expect(after[1]).toBe(b);
+    expect(component.changes).toHaveLength(1);
+    after.shift();
+    await tasksSettled();
+    expect(first.checked).toBe(false);
+    expect(second.checked).toBe(true);
   });
 
   it('updates the bound string once per checkbox edit', async () => {
@@ -513,6 +712,33 @@ describe('bs-select-dropdown', () => {
     expect(component.changes).toStrictEqual([10]);
   });
 
+  it('keeps a filter editable when a refresh drops below the search threshold', async () => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.options = Array.from({ length: 11 }, (_, i) => ({ value: i, text: String(i) }));
+      host.value = 0;
+    });
+
+    await open(appHost);
+    const [search] = menu(appHost).querySelectorAll<HTMLInputElement>(searchSelector);
+
+    search.focus();
+    search.value = '10';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await tasksSettled();
+    component.options = [{ value: 0, text: 'Zero' }];
+    await tasksSettled();
+    expect(menu(appHost).contains(search)).toBe(true);
+    expect(menu(appHost).querySelector('[role=status]')?.textContent).toBe('No results');
+    search.value = '';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await tasksSettled();
+    expect(items(appHost)[0].textContent.trim()).toBe('Zero');
+    await component.dropdown.menu.hide();
+    await tasksSettled();
+    expect(menu(appHost).querySelector(searchSelector)).toBeNull();
+    expect(component.changes).toStrictEqual([]);
+  });
+
   it('marks the option of the bound value as active', async () => {
     const fixture = await mountSelect();
 
@@ -574,6 +800,66 @@ describe('bs-select-dropdown', () => {
     expect(control(fixture.appHost).disabled).toBe(true);
     expect(control(fixture.appHost).classList.contains('show')).toBe(false);
     expect(menu(fixture.appHost).classList.contains('show')).toBe(false);
+  });
+
+  it.each([false, true])('disables a menu whose hide was vetoed (multiple=%s)', async (multiple) => {
+    const { component, appHost } = await mountSelect((host) => {
+      host.multiple = multiple;
+      host.value = multiple ? [1] : 1;
+      host.options = [
+        { value: null, text: 'All' },
+        ...Array.from({ length: 10 }, (_, i) => ({
+          value: i + 1,
+          text: `Seat ${i + 1}`,
+          group: i ? 'Back' : undefined,
+          disabled: i === 2,
+        })),
+      ];
+    });
+
+    await open(appHost);
+    const search = menu(appHost).querySelector<HTMLInputElement>(searchSelector);
+
+    if (!search) throw new Error('Missing search input');
+    const veto = jest.fn((event: Event) => event.preventDefault());
+
+    search.value = 'Seat';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await tasksSettled();
+    control(appHost).addEventListener('hide.bs.menu', veto, { once: true });
+    component.disabled = true;
+    await tasksSettled();
+
+    expect(veto).toHaveBeenCalledTimes(1);
+    expect(menu(appHost).classList.contains('show')).toBe(true);
+    expect(search.disabled).toBe(true);
+    expect(appHost.querySelector(clearSelector)).toBeNull();
+    const [first, second, unavailable] = menu(appHost).querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+      'button.menu-item, input[type=checkbox]'
+    );
+
+    expect(first.disabled).toBe(true);
+    expect(second.disabled).toBe(true);
+    first.click();
+    second.click();
+    component.dropdown.clear();
+    await tasksSettled();
+    expect(component.value).toStrictEqual(multiple ? [1] : 1);
+    expect(component.changes).toStrictEqual([]);
+
+    component.disabled = false;
+    await tasksSettled();
+    expect(search.disabled).toBe(false);
+    expect(search.value).toBe('Seat');
+    expect(first.disabled).toBe(false);
+    expect(second.disabled).toBe(false);
+    expect(unavailable.disabled).toBe(true);
+    search.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown' }));
+    expect(document.activeElement).toBe(first);
+    second.click();
+    await tasksSettled();
+    expect(component.value).toStrictEqual(multiple ? [1, 2] : 2);
+    expect(component.changes).toHaveLength(1);
   });
 
   it('survives being disabled while the menu was never opened', async () => {

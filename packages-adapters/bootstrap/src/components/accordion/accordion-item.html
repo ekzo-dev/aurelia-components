@@ -1,15 +1,19 @@
 <template class="accordion-item" open.bind="collapsed ? null : '' & attr">
   <h2>
     <button
+      aria-controls.bind="render ? panelId : null & attr"
       aria-expanded.bind="!collapsed & attr"
       class="accordion-header ${collapsed ? 'collapsed' : ''}"
       type="button"
-      click.trigger="() => onHeaderClick()"
+      click.trigger="onHeaderClick()"
     >
-      <au-slot name="header">${header}</au-slot><span class="accordion-icon" aria-hidden="true"></span>
+      <au-slot name="header">${header}</au-slot>
+      <svg class="accordion-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
     </button>
   </h2>
-  <div if.bind="render" bs-collapse.bind="collapsed" class="accordion-collapse">
+  <div if.bind="render" id.one-time="panelId" bs-collapse.bind="collapsed" class="accordion-collapse">
     <div class="accordion-body">
       <au-slot></au-slot>
     </div>

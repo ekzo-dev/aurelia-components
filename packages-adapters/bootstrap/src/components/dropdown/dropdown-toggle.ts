@@ -1,3 +1,4 @@
+import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customAttribute } from 'aurelia';
 
 import { TOGGLE } from '../../constants';
@@ -5,12 +6,10 @@ import { BaseAttribute } from '../base-attribute';
 
 @customAttribute('bs-dropdown-toggle')
 export class BsDropdownToggle extends BaseAttribute {
-  // TODO: Aurelia bug, set to "" when not explicitly defined (treated as primary attribute)
-  // @bindable(coerceBoolean)
-  @bindable()
+  @bindable(coerceBoolean)
   split: boolean = false;
 
-  @bindable()
+  @bindable(coerceBoolean)
   arrow: boolean = true;
 
   attaching() {

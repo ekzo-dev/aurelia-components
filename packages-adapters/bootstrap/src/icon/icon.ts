@@ -13,23 +13,13 @@ export class BsIcon {
   @bindable()
   name!: string;
 
-  use!: HTMLElement;
+  use!: SVGUseElement;
 
   private readonly _options = resolve(IBootstrapOptions);
 
-  bound() {
-    this.#setIcon();
-  }
-
-  nameChanged() {
-    this.#setIcon();
-  }
-
-  #setIcon(): void {
-    const url = this._options.iconsSpritePath ?? iconsUrl;
-
-    // to support simple binding to SVG attributes from template one needs to include Aurelia SVGAnalyzer
-    // we use a simpler approach with custom setAttribute()
-    this.use.setAttribute('xlink:href', `${url}#${this.name}`);
+  // The static xlink:href seeds the SVG namespace. The .attr command
+  // updates that exact attribute without an SVG analyzer.
+  get href(): string {
+    return `${this._options.iconsSpritePath ?? iconsUrl}#${this.name}`;
   }
 }

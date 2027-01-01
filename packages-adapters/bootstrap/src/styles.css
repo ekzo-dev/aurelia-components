@@ -1,16 +1,18 @@
 /* Structural rules for custom hosts. The application supplies Bootstrap once. */
 @layer custom {
-  bs-input,
-  bs-textarea,
-  bs-select,
   bs-table,
-  bs-alert,
   bs-accordion,
-  bs-accordion-item,
-  bs-carousel,
-  bs-carousel-item,
-  bs-carousel-caption {
+  bs-accordion-item {
     display: block;
+  }
+
+  bs-breadcrumb-item:first-child > .breadcrumb-divider {
+    display: none;
+  }
+
+  /* The alpha.2 drawer script reads the unprefixed inline flag. */
+  bs-offcanvas > dialog[class*=':drawer'] {
+    --drawer-inline: var(--bs-drawer-inline);
   }
 
   /* In alpha.2 the grow variant follows spinner-sm and resets its dimensions. */
@@ -21,13 +23,26 @@
 
   bs-accordion-item > h2 {
     margin: 0;
+    border-radius: inherit;
   }
 
-  bs-accordion-item .accordion-header {
+  bs-accordion-item[open] > h2 {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* Our header is inside a heading. Nested items paint their own state. */
+  bs-accordion-item > h2 > .accordion-header {
     border: 0;
+    border-radius: inherit;
   }
 
-  bs-accordion-item[open] .accordion-icon {
+  bs-accordion-item[open] > h2 > .accordion-header {
+    color: var(--bs-theme-fg, var(--bs-accordion-active-color));
+    background-color: var(--bs-theme-bg-subtle, var(--bs-accordion-active-bg));
+  }
+
+  bs-accordion-item[open] > h2 > .accordion-header > .accordion-icon {
     transform: var(--bs-accordion-btn-icon-transform);
   }
 
@@ -41,10 +56,43 @@
     vertical-align: middle;
   }
 
-  bs-input,
-  bs-textarea,
-  bs-select {
+  :is(bs-input, bs-textarea, bs-select).form-field {
     width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Do not let a moving help line anchor a scrolled form mid-press. */
+  .form-field.field-press {
+    block-size: var(--field-press-size);
+    overflow: clip;
+    overflow-anchor: none;
+  }
+
+  /* An absolutely positioned label with auto end lines extends over the
+     help and feedback rows. Keep its positioning box on the control. */
+  :is(bs-input, bs-textarea, bs-select).form-floating > label {
+    grid-area: 1 / 1 / 2 / 2;
+  }
+
+  bs-checkbox.switch-reverse {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  bs-checkbox.switch-reverse > .switch {
+    grid-area: 1 / 2;
+  }
+
+  bs-checkbox.switch-reverse > :not(.switch) {
+    grid-column: 1;
+    justify-self: end;
+  }
+
+  /* Feedback is a sibling of the button label, not its nested input. */
+  :is(bs-radio, bs-checkbox) > .btn-check:has(input.is-invalid) ~ .invalid-feedback,
+  [data-bs-validate] :is(bs-radio, bs-checkbox) > .btn-check:has(input:user-invalid) ~ .invalid-feedback,
+  :is(bs-radio, bs-checkbox) > .btn-check:has(input.is-valid) ~ .valid-feedback,
+  [data-bs-validate~='valid'] :is(bs-radio, bs-checkbox) > .btn-check:has(input:user-valid) ~ .valid-feedback {
+    display: block;
   }
 
   bs-icon {
@@ -66,7 +114,24 @@
   }
 
   .input-group > :is(bs-input, bs-textarea, bs-select):focus-within {
-    z-index: 3;
+    z-index: 5;
+  }
+
+  /* Group sizes otherwise reach only direct .form-control and .btn children. */
+  bs-input-group.input-group-sm > :is(bs-input, bs-textarea, bs-select, .input-group-btn) {
+    --bs-btn-input-min-height: var(--bs-btn-input-sm-min-height);
+    --bs-btn-input-padding-y: var(--bs-btn-input-sm-padding-y);
+    --bs-btn-input-padding-x: var(--bs-btn-input-sm-padding-x);
+    --bs-btn-input-font-size: var(--bs-btn-input-sm-font-size);
+    --bs-btn-input-border-radius: var(--bs-btn-input-sm-border-radius);
+  }
+
+  bs-input-group.input-group-lg > :is(bs-input, bs-textarea, bs-select, .input-group-btn) {
+    --bs-btn-input-min-height: var(--bs-btn-input-lg-min-height);
+    --bs-btn-input-padding-y: var(--bs-btn-input-lg-padding-y);
+    --bs-btn-input-padding-x: var(--bs-btn-input-lg-padding-x);
+    --bs-btn-input-font-size: var(--bs-btn-input-lg-font-size);
+    --bs-btn-input-border-radius: var(--bs-btn-input-lg-border-radius);
   }
 
   .input-group > :is(bs-input, bs-textarea, bs-select):not(:last-child) > .form-control {
@@ -79,7 +144,6 @@
     border-end-start-radius: 0;
   }
 
-  bs-pagination-item:not(.disabled) a,
   bs-dropdown-menu a:not(.disabled) {
     cursor: pointer;
   }

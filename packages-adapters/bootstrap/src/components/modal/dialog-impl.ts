@@ -1,18 +1,11 @@
 import { createDialogConfiguration, IDialogController, IDialogDom, IDialogDomRenderer } from '@aurelia/dialog';
 import { noop } from 'aurelia';
-import Dialog from 'bootstrap/js/dist/dialog.js';
 
-import { renderDialog } from '../dialog-dom';
+import { DialogDom, type DialogOptions } from '../dialog-dom';
 
-import { modalClasses, ModalFullscreen, ModalSize } from './modal';
+import { createModal, modalClasses, ModalFullscreen, ModalSize } from './modal';
 
-export type DialogOptionsBootstrapModal = {
-  /**
-   * Title of the modal
-   */
-  title?: string;
-  closeLabel?: string;
-
+export type DialogOptionsBootstrapModal = DialogOptions & {
   /**
    * Should modal appear/hide with animation?
    */
@@ -38,35 +31,17 @@ export type DialogOptionsBootstrapModal = {
    */
   fullscreen?: ModalFullscreen;
 
-  /**
-   * Includes a modal-backdrop element. Alternatively, specify static for a backdrop which doesn’t close the modal when clicked
-   */
-  backdrop?: boolean | 'static';
-
-  /**
-   * Close the modal when escape key is pressed
-   */
-  keyboard?: boolean;
-
   /** @deprecated Native modal dialogs always manage focus. */
   focus?: boolean;
 };
 
 export class DialogRendererBootstrapModal implements IDialogDomRenderer<DialogOptionsBootstrapModal> {
   render(host: HTMLElement, requestor: IDialogController, options: DialogOptionsBootstrapModal = {}): IDialogDom {
-    return renderDialog(
-      host,
-      requestor,
-      'dialog',
-      modalClasses(options),
-      options.title,
-      options.closeLabel ?? 'Close',
-      (root) =>
-        new Dialog(root, {
-          backdrop: options.backdrop ?? true,
-          keyboard: options.keyboard ?? true,
-        })
-    );
+    return new DialogDom(host, requestor, options, {
+      kind: 'dialog',
+      classes: modalClasses(options),
+      create: (root) => createModal(root, options),
+    });
   }
 }
 

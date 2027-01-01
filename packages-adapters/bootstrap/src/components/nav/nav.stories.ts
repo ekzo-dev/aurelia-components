@@ -15,7 +15,7 @@ const meta = {
     <a href="#" bs-nav-link>Link</a>
   </li>
   <li bs-nav-item>
-    <a href="#" bs-nav-link="disabled.bind: true">Disabled</a>
+    <a bs-nav-link="disabled.bind: true" aria-disabled="true">Disabled</a>
   </li>
 </ul>`,
   }),
@@ -54,18 +54,18 @@ export const UsingDropdowns = {
   <li bs-nav-item bs-dropdown>
     <a href="#" bs-nav-link bs-dropdown-toggle>Dropdown</a>
     <bs-dropdown-menu>
-      <a bs-dropdown-item>Action</a>
-      <a bs-dropdown-item>Another action</a>
-      <a bs-dropdown-item>Something else here</a>
+      <button type="button" bs-dropdown-item>Action</button>
+      <button type="button" bs-dropdown-item>Another action</button>
+      <button type="button" bs-dropdown-item>Something else here</button>
       <hr bs-dropdown-item="divider">
-      <a bs-dropdown-item>Separated link</a>
+      <a href="#section" bs-dropdown-item>Separated link</a>
     </bs-dropdown-menu>
   </li>
   <li bs-nav-item>
     <a href="#" bs-nav-link>Link</a>
   </li>
   <li bs-nav-item>
-    <a href="#" bs-nav-link="disabled.bind: true">Disabled</a>
+    <a bs-nav-link="disabled.bind: true" aria-disabled="true">Disabled</a>
   </li>
 </ul>`,
   }),
@@ -80,16 +80,16 @@ export const TabsWithContent = {
     template: `<div>
 <ul bs-nav="type.bind: type; fill.bind: fill">
   <li bs-nav-item>
-    <button bs-nav-link="active.bind: true" id="home-tab">Home</button>
+    <button type="button" bs-nav-link="active.bind: true" id="home-tab">Home</button>
   </li>
   <li bs-nav-item>
-    <button bs-nav-link id="profile-tab">Profile</button>
+    <button type="button" bs-nav-link id="profile-tab">Profile</button>
   </li>
   <li bs-nav-item>
-    <button bs-nav-link id="contact-tab">Contact</button>
+    <button type="button" bs-nav-link id="contact-tab">Contact</button>
   </li>
   <li bs-nav-item>
-    <button bs-nav-link="disabled.bind: true" id="disabled-tab">Disabled</button>
+    <button type="button" bs-nav-link="disabled.bind: true" id="disabled-tab">Disabled</button>
   </li>
 </ul>
 <div bs-tab-content style="margin-top: 1rem">

@@ -4,83 +4,102 @@
  * or by a smaller allocation. There is no selection or focus assignment here.
  */
 export class ChoiceViewport {
-  private sizing?: ResizeObserver;
-  private choice?: { target: HTMLElement; row: HTMLElement; header?: HTMLElement };
+  private _sizing?: ResizeObserver;
+  private _choice?: { target: HTMLElement; row: HTMLElement; header?: HTMLElement };
 
   constructor(
-    private readonly control: HTMLElement,
-    private readonly panel: HTMLElement
+    private readonly _control: HTMLElement,
+    private readonly _panel: HTMLElement
   ) {
     if (typeof ResizeObserver !== 'undefined') {
-      this.sizing = new ResizeObserver((entries, observer) => {
-        if (observer !== this.sizing || !panel.isConnected || !panel.classList.contains('show')) return;
-        if (entries.some((entry) => entry.target === control)) this.matchWidth();
-        this.reveal();
+      this._sizing = new ResizeObserver((entries, observer) => {
+        if (observer !== this._sizing || !this._panel.isConnected || !this._panel.classList.contains('show')) return;
+        if (entries.some((entry) => entry.target === this._control)) this._matchWidth();
+        this._reveal();
       });
-      this.sizing.observe(control);
+      this._sizing.observe(this._control);
     }
 
-    this.matchWidth();
+    this._matchWidth();
   }
 
   follow(target: HTMLElement, header?: HTMLElement): void {
-    this.release();
+    this._release();
     if (!target.matches(':focus-visible') || target.matches(':active')) return;
     const row = target.closest<HTMLElement>('.menu-item');
 
     if (!row) return;
 
-    this.choice = { target, row, header };
-    target.addEventListener('blur', this.release);
+    this._choice = { target, row, header };
+    target.addEventListener('blur', this._release);
     // Intent may change without a blur, e.g. scrolling to a different result.
-    this.panel.addEventListener('pointerdown', this.release, true);
-    this.panel.addEventListener('wheel', this.release, { capture: true, passive: true });
-    this.sizing?.observe(this.panel);
-    this.sizing?.observe(row);
-    if (header) this.sizing?.observe(header);
-    this.reveal();
+    this._panel.addEventListener('pointerdown', this._release, true);
+    this._panel.addEventListener('wheel', this._release, { capture: true, passive: true });
+    this._sizing?.observe(this._panel);
+    this._sizing?.observe(row);
+    if (header) this._sizing?.observe(header);
+    this._reveal();
   }
 
   dispose(): void {
-    this.release();
-    this.sizing?.disconnect();
-    this.sizing = undefined;
+    this._release();
+    this._sizing?.disconnect();
+    this._sizing = undefined;
   }
 
-  private matchWidth(): void {
-    this.panel.style.setProperty('--choice-width', `${this.control.getBoundingClientRect().width}px`);
+  // Wheel browsing can leave focus on a result outside the viewport.
+  // Return true when this key was needed to show it, not to choose it.
+  revealBeforeActivation(target: HTMLElement, header?: HTMLElement): boolean {
+    const row = target.closest<HTMLElement>('.menu-item');
+
+    return !!row && this._panel.contains(row) && this._scrollToRow(row, header);
   }
 
-  private reveal(): void {
-    if (!this.choice) return;
-    const { target, row, header } = this.choice;
-    const menu = this.panel;
+  private _matchWidth(): void {
+    this._panel.style.setProperty('--choice-width', `${this._control.getBoundingClientRect().width}px`);
+  }
+
+  private _reveal(): void {
+    if (!this._choice) return;
+    const { target, row, header } = this._choice;
+    const menu = this._panel;
 
     if (!menu.contains(target) || !row.contains(target) || !target.matches(':focus-visible')) {
-      this.release();
+      this._release();
 
       return;
     }
 
+    this._scrollToRow(row, header);
+  }
+
+  private _scrollToRow(row: HTMLElement, header?: HTMLElement): boolean {
+    const menu = this._panel;
     const bounds = menu.getBoundingClientRect();
     const top = (header?.isConnected ? header.getBoundingClientRect().bottom : bounds.top) + menu.clientTop;
     const bottom = bounds.bottom - menu.clientTop;
     const item = row.getBoundingClientRect();
 
-    if (item.top < top || item.height > bottom - top) menu.scrollTop += Math.floor(item.top - top);
-    else if (item.bottom > bottom) menu.scrollTop += Math.ceil(item.bottom - bottom);
+    // Fractional pixels can remain at the scroll limit. For a row taller
+    // than the available space, align its start rather than oscillating.
+    const distance = item.top < top || item.height > bottom - top ? item.top - top : Math.max(0, item.bottom - bottom);
+
+    if (Math.abs(distance) < 1) return false;
+    menu.scrollTop += Math.sign(distance) * Math.ceil(Math.abs(distance));
+
+    return true;
   }
 
-  private readonly release = (): void => {
-    if (!this.choice) return;
-    const { target, row, header } = this.choice;
+  private readonly _release = (): void => {
+    if (!this._choice) return;
+    const { target, row, header } = this._choice;
 
-    this.choice = undefined;
-    target.removeEventListener('blur', this.release);
-    this.panel.removeEventListener('pointerdown', this.release, true);
-    this.panel.removeEventListener('wheel', this.release, true);
-    this.sizing?.unobserve(this.panel);
-    this.sizing?.unobserve(row);
-    if (header) this.sizing?.unobserve(header);
+    this._choice = undefined;
+    target.removeEventListener('blur', this._release);
+    this._panel.removeEventListener('pointerdown', this._release, true);
+    this._panel.removeEventListener('wheel', this._release, true);
+    this._sizing?.unobserve(this._panel);
+    this._sizing?.unobserve(row);
+    if (header) this._sizing?.unobserve(header);
   };
 }

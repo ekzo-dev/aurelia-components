@@ -2,9 +2,10 @@ import { bindable, customAttribute } from 'aurelia';
 
 import { BaseAttribute } from '../base-attribute';
 
-@customAttribute('bs-close-button')
+@customAttribute({ name: 'bs-close-button', defaultProperty: 'white' })
 export class BsCloseButton extends BaseAttribute {
-  @bindable()
+  // A bare bs-close-button supplies an empty string, not an opt-in to white.
+  @bindable({ set: (value: unknown) => value === true || value === 'true' })
   white: boolean = false;
 
   whiteChanged(value: boolean): void {

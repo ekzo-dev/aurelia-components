@@ -1,17 +1,18 @@
 <template class="${classes}">
-  <label
-    class="${mode === 'button' ? `btn-check ${buttonStyle} ${buttonSize ? `btn-${buttonSize}` : ''}` : mode === 'switch' ? 'switch' : 'form-field'}"
-  >
+  <label class="${labelClasses}">
     <input
       id.one-time="id"
       class="${mode === 'button' || mode === 'switch' ? '' : 'check'} ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''}"
       type="checkbox"
-      checked.bind="checked"
-      model.bind="value"
+      model.two-way="value"
       matcher.bind="matcher"
+      checked.bind="checked"
+      indeterminate.bind="indeterminate"
       ref="control"
     />
-    <span if.bind="mode !== 'switch' && label != null">${label}</span>
+    <span if.bind="mode !== 'switch' && label != null" class="${disabled && mode !== 'button' ? 'fg-3' : ''}"
+      >${label}</span
+    >
   </label>
   <label if.bind="mode === 'switch' && label != null" for.one-time="id">${label}</label>
   <div id.one-time="id + '-error'" class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>

@@ -26,6 +26,10 @@ export class BsProgress {
   @bindable(coerceBoolean)
   animated: boolean = false;
 
+  get percent(): number {
+    return Math.max(0, Math.min(100, Number(this.value) || 0));
+  }
+
   get barClass(): string {
     const { background } = this;
 

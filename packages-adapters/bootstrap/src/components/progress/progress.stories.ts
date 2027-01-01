@@ -7,6 +7,7 @@ const meta = {
   component: BsProgress,
   render: () => ({
     template: `<bs-progress
+      aria-label="Upload progress"
       value.bind="value"
       label.bind="label"
       background.bind="background"
@@ -15,7 +16,7 @@ const meta = {
     ></bs-progress>`,
   }),
   argTypes: {
-    value: { control: 'number' },
+    value: { control: { type: 'range', min: 0, max: 100 } },
     label: { control: 'text' },
     background: {
       control: 'select',

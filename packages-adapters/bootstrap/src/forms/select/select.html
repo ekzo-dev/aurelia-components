@@ -1,10 +1,11 @@
-<template class="${floatingLabel ? 'form-floating' : ''}">
-  <label for.one-time="id" if.bind="label && !floatingLabel" class="form-label">${label}</label>
-  <label for.one-time="id" if.bind="label && floatingLabel">${label}</label>
+<template class="form-field ${floatingLabel ? 'form-floating' : ''}">
+  <label for.one-time="id" if.bind="label" class="${floatingLabel ? '' : 'form-label'}">${label}</label>
   <select
     id.one-time="id"
     class="form-control ${bsSize ? `form-control-${bsSize}` : ''} ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''}"
     multiple.bind="multiple"
+    autocomplete.bind="autocomplete || null & attr"
+    size.bind="size || null & attr"
     value.bind="value"
     matcher.bind="matcher"
     ref="control"
@@ -12,7 +13,7 @@
     <option
       repeat.for="option of ungroupedOptions"
       model.one-time="option.value"
-      disabled.one-time="option.disabled"
+      disabled.bind="option.disabled"
       value.one-time="getValue(option.value) & attr"
     >
       ${option.text}
@@ -21,7 +22,7 @@
       <option
         repeat.for="option of v"
         model.one-time="option.value"
-        disabled.one-time="option.disabled"
+        disabled.bind="option.disabled"
         value.one-time="getValue(option.value) & attr"
       >
         ${option.text}

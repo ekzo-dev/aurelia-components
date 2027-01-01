@@ -82,8 +82,7 @@ for (const mode of ['height', 'short', 'width', 'density']) {
   });
 }
 
-test('a later wheel wins; a new keyboard visit has its own focus and query', async ({ page }) => {
-  const room = await open(page, 'height');
+async function browseFromStart(page) {
   const menu = page.getByRole('dialog', { name: 'Options' });
   const box = await menu.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.75);
@@ -93,6 +92,13 @@ test('a later wheel wins; a new keyboard visit has its own focus and query', asy
   await expect.poll(() => menu.evaluate((el) => el.scrollTop)).toBeLessThan(end);
   await page.mouse.wheel(0, -600);
   await expect.poll(() => menu.evaluate((el) => el.scrollTop)).toBe(0);
+
+  return menu;
+}
+
+test('a later wheel wins; a new keyboard visit has its own focus and query', async ({ page }) => {
+  const room = await open(page, 'height');
+  const menu = await browseFromStart(page);
   await page.setViewportSize({ width: 644, height: 354 });
   await settle(page);
   expect(await menu.evaluate((el) => el.scrollTop)).toBe(0);
@@ -107,4 +113,69 @@ test('a later wheel wins; a new keyboard visit has its own focus and query', asy
   await expect(page.getByRole('button', { name: 'Harbour' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(room).toHaveValue('Harbour');
+});
+
+// Wheel scrolling doesn't blur the last keyboard result. Never click it blind.
+for (const flip of [false, true]) {
+  test('Enter first reveals a choice scrolled away by wheel, flip=' + flip, async ({ page }) => {
+    const room = await open(page, 'height');
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Enter');
+    await expect(room).toHaveValue('Harbour');
+    await page.keyboard.press('ArrowDown');
+    await settle(page);
+    await page.keyboard.press('End');
+    const target = await page.evaluateHandle(() => document.activeElement);
+    await exposed(target);
+    const menu = await browseFromStart(page);
+    if (flip) await page.setViewportSize({ width: 644, height: 354 });
+    await settle(page);
+    expect(await menu.evaluate((el) => el.scrollTop)).toBe(0);
+    expect(
+      await target.evaluate((el) => el.getBoundingClientRect().top > el.closest('.menu').getBoundingClientRect().bottom)
+    ).toBe(true);
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(room).toHaveValue('Harbour');
+    await exposed(target);
+    await page.keyboard.press('Enter');
+    await expect(room).toHaveValue('South');
+    await page.getByLabel('Note').press('Enter');
+    await expect(page.getByRole('status')).toHaveText('South (11)');
+  });
+}
+
+test('clicking a visible option after wheel browsing selects it on the first press', async ({ page }) => {
+  const room = await open(page, 'height');
+  const menu = await browseFromStart(page);
+  const lake = menu.getByRole('button', { name: 'Lake', exact: true });
+  const rect = await lake.boundingBox();
+  await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await expect(room).toHaveValue('Lake');
+});
+
+test('Space reveals a hidden checkbox before toggling it', async ({ page }) => {
+  await page.setViewportSize({ width: 644, height: 414 });
+  await page.goto('/controls.html');
+  const seats = page.getByRole('combobox', { name: 'Seats' });
+  await seats.click();
+  await settle(page);
+  await page.getByRole('searchbox').press('ArrowDown');
+  await page.keyboard.press('End');
+  await settle(page);
+  const target = await page.evaluateHandle(() => document.activeElement);
+  await exposed(target);
+  const menu = await browseFromStart(page);
+  await settle(page);
+  expect(
+    await target.evaluate((el) => el.getBoundingClientRect().top > el.closest('.menu').getBoundingClientRect().bottom)
+  ).toBe(true);
+  await page.keyboard.press('Space');
+  await exposed(target);
+  expect(await target.evaluate((el) => el.checked)).toBe(false);
+  await page.keyboard.press('Space');
+  expect(await target.evaluate((el) => el.checked)).toBe(true);
+  await expect(seats).toHaveValue('Seat 12');
+  await expect(menu).toBeVisible();
 });

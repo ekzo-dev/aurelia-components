@@ -55,7 +55,7 @@ export const Overview = {
 
 export const Validation = {
   render: () => ({
-    template: `<form class='was-validated'>
+    template: `<form data-bs-validate submit.trigger="$event.preventDefault()">
       <bs-duration-input
         value.bind='value'
         bs-size.bind='bsSize'
@@ -72,7 +72,7 @@ export const Validation = {
         text.bind='text'
       ></bs-duration-input>
       <br>\${value}
-      <button bs-button>Validate</button>
+      <button type="submit" bs-button>Validate</button>
     </form>`,
     components: [BsButton],
   }),

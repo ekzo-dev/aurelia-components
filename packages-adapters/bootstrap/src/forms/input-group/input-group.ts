@@ -10,7 +10,6 @@ import { Size } from '../../types';
 })
 export class BsInputGroupText {}
 
-// TODO: focused items
 @customElement({
   name: 'bs-input-group',
   template,
