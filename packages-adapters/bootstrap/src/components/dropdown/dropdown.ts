@@ -10,35 +10,14 @@ export type BsDropdownDirection = 'down' | 'up' | 'end' | 'start';
   defaultProperty: 'direction',
 })
 export class BsDropdown extends BaseAttribute {
-  @bindable()
+  @bindable({ set: (value: unknown) => (value === 'up' || value === 'end' || value === 'start' ? value : 'down') })
   direction: BsDropdownDirection = 'down';
 
   @bindable(coerceBoolean)
   center: boolean = false;
 
-  binding() {
-    // set default variant because primary attribute has "" default value
-    if (!this.direction) this.direction = 'down';
-  }
-
-  attaching(): void {
-    super.attaching();
-    this.centerChanged(this.center);
-    this.directionChanged(this.direction);
-  }
-
-  detaching(): void {
-    this.element.removeAttribute('data-menu-center');
-    this.element.removeAttribute('data-menu-side');
-    super.detaching();
-  }
-
-  centerChanged(value: boolean): void {
-    this.element.toggleAttribute('data-menu-center', value);
-  }
-
-  directionChanged(value: BsDropdownDirection): void {
-    this.element.dataset.menuSide = value === 'down' ? 'bottom' : value === 'up' ? 'top' : value;
+  get side(): string {
+    return this.direction === 'down' ? 'bottom' : this.direction === 'up' ? 'top' : this.direction;
   }
 
   get classes(): string[] {

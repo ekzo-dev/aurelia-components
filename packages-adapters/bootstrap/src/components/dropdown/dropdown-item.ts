@@ -10,20 +10,20 @@ export type BsDropdownItemType = 'item' | 'divider' | 'text' | 'header';
   defaultProperty: 'type',
 })
 export class BsDropdownItem extends BaseAttribute {
-  @bindable()
+  @bindable({
+    set: (value: unknown) => (value === 'divider' || value === 'text' || value === 'header' ? value : 'item'),
+  })
   type: BsDropdownItemType = 'item';
 
   @bindable(coerceBoolean)
-  disabled: boolean = false;
+  override disabled?: boolean = undefined;
 
   @bindable(coerceBoolean)
   active: boolean = false;
 
-  binding() {
-    // attributes by nature have a default '' value, so component defaults are ignored
-    if (!this.type) {
-      this.type = 'item';
-    }
+  typeChanged(value: BsDropdownItemType, previous: BsDropdownItemType): void {
+    this.setClass(`menu-${previous}`, false);
+    this.setClass(`menu-${value}`);
   }
 
   get classes(): string[] {
