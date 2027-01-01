@@ -1,35 +1,34 @@
-<template>
-  <div class="choice-control ${floatingLabel ? 'form-floating' : ''}">
-    <label for.one-time="id" if.bind="label && !floatingLabel" class="form-label">${label}</label>
-    <label for.one-time="id" if.bind="label && floatingLabel"><span>${label}</span></label>
-    <input
-      id.one-time="id"
-      class="form-control form-control-caret ${bsSize ? `form-control-${bsSize}` : ''} ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''}"
-      bs-dropdown-toggle="arrow.bind: false"
-      value="${valueText}"
-      placeholder="${emptyOption?.text ?? ''}"
-      autocomplete="off"
-      inputmode="none"
-      role="combobox"
-      aria-haspopup="dialog"
-      aria-autocomplete="none"
-      aria-keyshortcuts="ArrowDown ArrowUp Enter Space"
-      aria-controls.one-time="id + '-choices'"
-      keydown.trigger="onKey($event)"
-      beforeinput.trigger="onBeforeInput($event)"
-      input.trigger="onInput($event)"
-      ref="control"
-    />
-    <button
-      if.bind="showClear"
-      bs-close-button
-      type="button"
-      aria-label.bind="clearLabel"
-      click.trigger="clear()"
-    ></button>
-    <div class="invalid-feedback" if.bind="invalidFeedback" id.one-time="id + '-error'">${invalidFeedback}</div>
-    <div class="valid-feedback" if.bind="validFeedback">${validFeedback}</div>
-  </div>
+<template class="form-field ${floatingLabel ? 'form-floating' : ''}">
+  <label for.one-time="id" if.bind="label && !floatingLabel" class="form-label">${label}</label>
+  <label for.one-time="id" if.bind="label && floatingLabel"><span>${label}</span></label>
+  <input
+    id.one-time="id"
+    class="form-control form-control-caret ${bsSize ? `form-control-${bsSize}` : ''} ${valid ? 'is-valid' : valid === false ? 'is-invalid' : ''}"
+    bs-dropdown-toggle="arrow.bind: false"
+    value="${valueText}"
+    placeholder="${emptyOption?.text ?? ''}"
+    autocomplete.bind="autocomplete || 'off'"
+    inputmode="none"
+    role="combobox"
+    aria-haspopup="dialog"
+    aria-autocomplete="none"
+    aria-keyshortcuts="ArrowDown ArrowUp Enter Space"
+    aria-controls.one-time="id + '-choices'"
+    keydown.trigger="onKey($event)"
+    beforeinput.trigger="onBeforeInput($event)"
+    input.trigger="onInput($event)"
+    ref="control"
+  />
+  <button
+    if.bind="showClear"
+    bs-close-button
+    type="button"
+    aria-label.bind="clearLabel"
+    click.trigger="clear()"
+  ></button>
+  <div class="invalid-feedback" if.bind="invalidFeedback" id.one-time="id + '-error'">${invalidFeedback}</div>
+  <div class="valid-feedback" if.bind="validFeedback">${validFeedback}</div>
+  <let checks.bind="checkboxState"></let>
   <bs-dropdown-menu
     id.one-time="id + '-choices'"
     role="dialog"
@@ -38,19 +37,21 @@
     component.ref="menu"
     trigger.bind="control"
     focusin.trigger="revealChoice($event)"
-    change.trigger="publishSelection($event)"
+    keydown.trigger="onKey($event)"
+    change.trigger="publishSelection($event, checks?.keys)"
     auto-close.bind="multiple ? 'outside' : true"
   >
-    <template if.bind="optionsCount > 10">
+    <template if.bind="optionsCount > 10 || searching">
       <div bs-dropdown-item="text" ref="_searchHeader">
         <input
           class="form-control"
           placeholder.bind="searchLabel"
           aria-label.bind="searchLabel"
           type="search"
+          disabled.bind="disabled"
           ref="search"
           value.bind="filter"
-          keydown.trigger="onKey($event)"
+          focus.trigger="searching = true"
           input.trigger="$event.stopPropagation()"
           change.trigger="$event.stopPropagation()"
         />
@@ -59,39 +60,35 @@
       <div role="status" if.bind="noResults" class="menu-text">${noResultsLabel}</div>
     </template>
     <template if.bind="multiple">
-      <div
+      <label
         repeat.for="option of ungroupedOptions | filter:filter"
-        class="menu-item ${option.disabled ? 'disabled' : ''}"
+        class="menu-item ${disabled || option.disabled ? 'disabled' : ''}"
       >
-        <div class="form-field">
+        <input
+          class="check"
+          type="checkbox"
+          model.two-way="option.value"
+          matcher.bind="checks.matcher"
+          checked.bind="checks.keys"
+          disabled.bind="disabled || option.disabled"
+          id.bind="optionId($index)"
+        />
+        <span>${option.text}</span>
+      </label>
+      <template repeat.for="[k, v] of groupedOptions | filter:filter">
+        <h6 bs-dropdown-item="header">${k}</h6>
+        <label repeat.for="option of v" class="menu-item ps-4 ${disabled || option.disabled ? 'disabled' : ''}">
           <input
             class="check"
             type="checkbox"
-            checked.bind="value"
-            matcher.bind="matcher"
-            model.one-time="option.value"
-            disabled.one-time="option.disabled"
-            id.one-time="optionId($index)"
+            model.two-way="option.value"
+            matcher.bind="checks.matcher"
+            checked.bind="checks.keys"
+            disabled.bind="disabled || option.disabled"
+            id.bind="optionId($index, $parent.$index)"
           />
-          <label for.one-time="optionId($index)">${option.text || '&nbsp;'}</label>
-        </div>
-      </div>
-      <template repeat.for="[k, v] of groupedOptions | filter:filter">
-        <h6 bs-dropdown-item="header">${k}</h6>
-        <div repeat.for="option of v" class="menu-item ps-4 ${option.disabled ? 'disabled' : ''}">
-          <div class="form-field">
-            <input
-              class="check"
-              type="checkbox"
-              checked.bind="value"
-              matcher.bind="matcher"
-              model.one-time="option.value"
-              disabled.one-time="option.disabled"
-              id.one-time="optionId($index, $parent.$index)"
-            />
-            <label for.one-time="optionId($index, $parent.$index)">${option.text || '&nbsp;'}</label>
-          </div>
-        </div>
+          <span>${option.text}</span>
+        </label>
       </template>
     </template>
     <template else>
@@ -100,7 +97,7 @@
         type="button"
         repeat.for="option of ungroupedOptions | filter:filter:emptyOption"
         class="menu-item ${selected && option.value === selected.value ? 'active' : ''}"
-        disabled.one-time="option.disabled"
+        disabled.bind="disabled || option.disabled"
         click.trigger="selectOption(option)"
       >
         ${option.text || '&nbsp;'}
@@ -111,7 +108,7 @@
           type="button"
           repeat.for="option of v"
           class="ps-4 menu-item ${selected && option.value === selected.value ? 'active' : ''}"
-          disabled.one-time="option.disabled"
+          disabled.bind="disabled || option.disabled"
           click.trigger="selectOption(option)"
         >
           ${option.text || '&nbsp;'}

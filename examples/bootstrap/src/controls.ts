@@ -22,7 +22,11 @@ import Aurelia, { customElement } from 'aurelia';
       <bs-select floating-label label="Size" value.bind="size" options.bind="sizes"></bs-select>
       <bs-input type="range" min="0" max="10" label="Volume" value.bind="volume"></bs-input>
       <bs-checkbox label="Projector" checked.bind="projector"></bs-checkbox>
-      <bs-select-dropdown label="Seats" multiple options.bind="seats" value.bind="selectedSeats"></bs-select-dropdown>
+      <form class="d-grid gap-2" submit.trigger="reserve($event)">
+        <bs-select-dropdown label="Seats" multiple options.bind="seats" value.bind="selectedSeats"></bs-select-dropdown>
+        <button type="submit" bs-button="outline-primary">Reserve seats</button>
+        <span role="status">\${reservation}</span>
+      </form>
       <bs-accordion>
         <bs-accordion-item header="Timing" lazy>
           <bs-duration-input label="Duration" value.bind="duration"></bs-duration-input>
@@ -72,14 +76,20 @@ class FieldSample {
   updated = false;
   duration = 'PT2H';
   projector = false;
-  readonly seats = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, text: `Seat ${i + 1}` }));
+  readonly seats = Array.from({ length: 12 }, (_, i) => ({ value: i + 1, text: `Seat ${i + 1}`, disabled: i === 1 }));
   selectedSeats: number[] = [];
+  reservation = '';
   sizes = [
     [1, 'Small'],
     [2, 'Large'],
   ];
   size = 1;
   volume = '4';
+
+  reserve(event: SubmitEvent): void {
+    event.preventDefault();
+    this.reservation = this.selectedSeats.length ? 'Reserved: ' + this.selectedSeats.join(', ') : 'Choose a seat';
+  }
 
   sameArea(a?: { id: number }, b?: { id: number }): boolean {
     return a?.id === b?.id;

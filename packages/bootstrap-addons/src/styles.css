@@ -1,5 +1,4 @@
 @layer custom {
-  bs-select-dropdown,
   bs-duration-input {
     display: block;
     position: relative;
@@ -16,11 +15,6 @@
     white-space: normal;
   }
 
-  bs-select-dropdown .menu-item label {
-    display: block;
-    width: 100%;
-  }
-
   bs-select-dropdown .menu-text:has(input[type='search']) {
     position: sticky;
     top: 0;
@@ -31,49 +25,46 @@
 
   /* Keep the native control as the hit target for the Bootstrap caret.
      Clear shares its grid cell, never the label or feedback row. */
-  bs-select-dropdown .choice-control {
-    display: grid;
+  bs-select-dropdown.form-field {
     grid-template-columns: minmax(0, 1fr);
 
     --choice-caret-space: 2.25rem;
     --choice-clear-size: max(1.75rem, 1.5em);
   }
 
-  bs-select-dropdown .choice-control:not(.form-floating) > label {
-    grid-row: 1;
+  bs-select-dropdown > :is(input, .btn-close) {
+    grid-area: 1 / 1;
   }
 
-  bs-select-dropdown .choice-control.form-floating > label {
-    grid-area: 2 / 1;
+  bs-select-dropdown > .form-label ~ :is(input, .btn-close) {
+    grid-row: 2;
+  }
+
+  bs-select-dropdown.form-floating > label {
+    grid-area: 1 / 1 / 2 / 2;
     max-width: calc(100% - var(--choice-caret-space) - var(--choice-clear-size));
   }
 
-  bs-select-dropdown .choice-control > input {
-    grid-area: 2 / 1;
+  bs-select-dropdown > input {
     cursor: pointer;
     caret-color: transparent;
     padding-inline-end: var(--choice-caret-space);
   }
 
-  bs-select-dropdown .choice-control > input:disabled {
+  bs-select-dropdown > input:disabled {
     cursor: default;
   }
 
-  bs-select-dropdown .choice-control:has(.btn-close) > input {
+  bs-select-dropdown:has(> .btn-close) > input {
     padding-inline-end: calc(var(--choice-caret-space) + var(--choice-clear-size) + 0.25em);
   }
 
-  bs-select-dropdown .choice-control > .btn-close {
-    grid-area: 2 / 1;
+  bs-select-dropdown > .btn-close {
     place-self: center end;
     margin-inline-end: var(--choice-caret-space);
     width: var(--choice-clear-size);
     height: var(--choice-clear-size);
     z-index: 1;
-  }
-
-  bs-select-dropdown .choice-control > :is(.invalid-feedback, .valid-feedback) {
-    grid-row: 3;
   }
 
   bs-duration-input fieldset {
