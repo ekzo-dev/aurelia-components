@@ -1,3 +1,5 @@
+import type { ICustomAttributeViewModel, ICustomElementViewModel } from 'aurelia';
+
 import { coerceBoolean } from '@ekzo-dev/toolkit';
 
 /**
@@ -14,3 +16,9 @@ export function uniqueId(): string {
 export const coerceBooleanOrString = (str: string) => ({
   set: (value: unknown): string | boolean | undefined => (value === str ? str : coerceBoolean.set(value)),
 });
+
+// An element can still be connected and its bindings can still change
+// while an ancestor waits for asynchronous detaching hooks.
+export function isControllerActive(vm: ICustomAttributeViewModel | ICustomElementViewModel): boolean {
+  return vm.$controller?.isActive === true;
+}

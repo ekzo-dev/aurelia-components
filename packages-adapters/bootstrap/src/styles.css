@@ -126,7 +126,6 @@
     border-end-start-radius: 0;
   }
 
-  bs-pagination-item:not(.disabled) a,
   bs-dropdown-menu a:not(.disabled) {
     cursor: pointer;
   }

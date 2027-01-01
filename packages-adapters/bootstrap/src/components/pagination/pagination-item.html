@@ -1,5 +1,14 @@
-<template class="page-item ${disabled ? 'disabled' : ''} ${active ? 'active' : ''}">
-  <a class="page-link" tabindex="${disabled ? '' : '-1'}">
+<template
+  class="page-item ${disabled ? 'disabled' : ''} ${active ? 'active' : ''}"
+  click.capture="disabled && $event.stopImmediatePropagation()"
+>
+  <button
+    type="button"
+    class="page-link"
+    disabled.bind="disabled"
+    aria-current.bind="active ? 'page' : null & attr"
+    aria-label.bind="label & attr"
+  >
     <au-slot></au-slot>
-  </a>
+  </button>
 </template>
