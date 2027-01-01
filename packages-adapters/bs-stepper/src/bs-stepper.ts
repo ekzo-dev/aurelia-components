@@ -9,12 +9,14 @@ import { coerceBoolean } from '@ekzo-dev/toolkit';
 import { bindable, customElement, ICustomElementViewModel, resolve, watch } from 'aurelia';
 import Stepper from 'bs-stepper';
 
+/** @deprecated Bootstrap 6 progress lists emit no step events. Guard transitions in the owning view model. */
 export interface IBsStepperEventDetail {
   to: number;
   from: number;
   indexStep: number;
 }
 
+/** @deprecated Use Bootstrap 6's .stepper list for progress and keep navigation in the owning view model. */
 @customElement({
   name: 'bs-stepper',
   template,
