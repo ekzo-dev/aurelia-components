@@ -29,7 +29,12 @@ import Aurelia, { customElement } from 'aurelia';
       </form>
       <bs-accordion>
         <bs-accordion-item header="Timing" lazy>
-          <bs-duration-input label="Duration" value.bind="duration"></bs-duration-input>
+          <form class="d-grid gap-2" data-bs-validate submit.trigger="$event.preventDefault()">
+            <bs-duration-input label="Duration" name="duration" value.bind="duration" floating-label
+              text="Include setup time" required disabled.bind="locked"></bs-duration-input>
+            <button type="submit" bs-button>Check duration</button>
+            <button type="button" bs-button="outline-secondary" click.trigger="duration = 'PT0S'">Set zero</button>
+          </form>
         </bs-accordion-item>
       </bs-accordion>
     </section>

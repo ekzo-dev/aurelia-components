@@ -1,21 +1,27 @@
-<template class="${floatingLabel ? 'form-floating form-floating-always' : ''}">
-  <label for.one-time="id" if.bind="label && !floatingLabel" class="form-label">${label}</label>
-  <label for.one-time="id" if.bind="label && floatingLabel"><span>${label}</span></label>
-  <fieldset class="${classes}" disabled.bind="disabled">
-    <input id.one-time="id" value.bind="value" focus.trigger="focus()" ref="control" />
-
-    <input type="number" min="0" value.bind="duration.years" placeholder="--" />
-    <span>${labels.years}</span>
-    <input type="number" min="0" value.bind="duration.months" placeholder="--" />
-    <span>${labels.months}</span>
-    <input type="number" min="0" value.bind="duration.days" placeholder="--" />
-    <span>${labels.days}</span>
-    <input type="number" min="0" value.bind="duration.hours" placeholder="--" />
-    <span>${labels.hours}</span>
-    <input type="number" min="0" value.bind="duration.minutes" placeholder="--" />
-    <span>${labels.minutes}</span>
-    <input type="number" min="0" value.bind="duration.seconds" placeholder="--" />
-    <span>${labels.seconds}</span>
+<template class="form-field ${floatingLabel ? 'form-floating form-floating-always' : ''}">
+  <label for.one-time="id" if.bind="label" class="${floatingLabel ? '' : 'form-label'}">${label}</label>
+  <input
+    id.one-time="id"
+    class="${literal === undefined ? 'visually-hidden' : classes}"
+    tabindex.bind="literal === undefined ? -1 : 0"
+    value.to-view="value"
+    input.trigger="editLiteral()"
+    focus.trigger="literal === undefined ? focus() : editing()"
+    ref="control"
+  />
+  <fieldset
+    if.bind="literal === undefined"
+    class="${classes}"
+    disabled.bind="disabled"
+    aria-label.bind="label || title"
+    aria-describedby.bind="text ? id + '-help' : null"
+    keypress.trigger="handleEvent($event)"
+    paste.trigger="handleEvent($event)"
+  >
+    <label repeat.for="unit of units">
+      <input type="number" min="0" value.bind="duration[unit]" aria-label.bind="unitNames[unit]" placeholder="--" />
+      ${labels[unit]}
+    </label>
   </fieldset>
   <div id.one-time="id + '-error'" class="invalid-feedback" if.bind="invalidFeedback">${invalidFeedback}</div>
   <div class="valid-feedback" if.bind="validFeedback">${validFeedback}</div>

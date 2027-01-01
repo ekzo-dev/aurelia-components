@@ -39,7 +39,7 @@ first, then press Enter (Space for a checkbox).
 - [BsSelectDropdown](src/forms/select-dropdown/README.md): typed options, search and multiple selection.
 - [BsDurationInput](src/forms/duration-input/README.md): ISO 8601 durations.
   Import from `@ekzo-dev/bootstrap-addons/duration-input`. Use a browser with
-  `Intl.DurationFormat` support. Importing both fields from the package root
+  `Intl.NumberFormat` unit support. Importing both fields from the package root
   also loads the Temporal polyfill.
 
 Run `npm ci` and `npm run example:bootstrap` from the repository root to

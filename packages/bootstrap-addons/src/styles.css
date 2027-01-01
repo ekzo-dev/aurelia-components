@@ -1,9 +1,4 @@
 @layer custom {
-  bs-duration-input {
-    display: block;
-    position: relative;
-  }
-
   bs-select-dropdown .menu {
     --bs-menu-min-width: var(--choice-width, 10rem);
     --bs-menu-max-height: 50dvh;
@@ -68,23 +63,37 @@
   }
 
   bs-duration-input fieldset {
-    position: relative;
+    flex-wrap: wrap;
+    column-gap: 0.25em;
+    min-inline-size: 0;
+    height: auto;
   }
 
-  bs-duration-input fieldset:focus-within {
-    outline: var(--bs-border-width) solid currentcolor;
-    outline-offset: 2px;
+  bs-duration-input.form-floating > label {
+    grid-area: 1 / 1 / 2 / 2;
+    align-items: flex-start;
   }
 
-  bs-duration-input span {
-    user-select: none;
+  bs-duration-input.form-field fieldset > label {
+    display: inline-flex;
+    align-items: baseline;
+    max-inline-size: 100%;
+  }
+
+  /* The aggregate input submits and validates the whole duration. */
+  [data-bs-validate] bs-duration-input > input:user-invalid + fieldset {
+    --bs-control-border-color: var(--bs-danger-border);
+  }
+
+  [data-bs-validate~='valid'] bs-duration-input > input:user-valid + fieldset {
+    --bs-control-border-color: var(--bs-success-border);
   }
 
   bs-duration-input input[type='number'] {
     border: 0;
+    padding: 0;
     min-inline-size: 2ch;
     appearance: textfield;
-    outline: 0;
     text-align: right;
     field-sizing: content;
     background: transparent;
@@ -95,15 +104,6 @@
   bs-duration-input input[type='number']::-webkit-inner-spin-button {
     appearance: none;
     margin: 0;
-  }
-
-  bs-duration-input input[id] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    pointer-events: none;
   }
 
   @supports not (field-sizing: content) {
