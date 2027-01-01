@@ -304,6 +304,9 @@ publish a fresh array and let the existing change bubble.
 
 While a keyboard-focused result owns the open menu, a resize keeps that
 same result in view. Pointer presses and wheel scrolling take precedence.
+If you scroll the focused result out of view, the first Enter (or Space)
+reveals it without changing the selection. Press again to choose it, or
+click a visible result directly.
 Closing the menu drops the search, not the current selection.
 
 Options are not virtualized. For very large lists limit results at the

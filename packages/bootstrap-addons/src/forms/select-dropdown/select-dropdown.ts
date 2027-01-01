@@ -89,11 +89,24 @@ export class BsSelectDropdown extends BsSelect<HTMLInputElement> implements ICus
 
   /** The trigger participates in native validation but its text is a caption, not an edit. */
   onKey(event: KeyboardEvent): void {
-    const { target } = event;
+    const { target, key } = event;
 
     if (this.disabled || event.defaultPrevented || !(target instanceof HTMLElement)) return;
 
     if (event.isComposing || event.keyCode === 229) {
+      event.stopPropagation();
+
+      return;
+    }
+
+    const activate = key === ' ' || (key === 'Enter' && target instanceof HTMLButtonElement);
+
+    if (
+      activate &&
+      target.closest('.menu-item') &&
+      (event.repeat || this._viewport?.revealBeforeActivation(target, this._searchHeader))
+    ) {
+      event.preventDefault();
       event.stopPropagation();
 
       return;
