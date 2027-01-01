@@ -4,8 +4,11 @@ import '@ekzo-dev/bootstrap/styles.css';
 import { BootstrapConfiguration } from '@ekzo-dev/bootstrap';
 import Aurelia, { customElement } from 'aurelia';
 
+import { AdornExample } from './adorn';
+
 @customElement({
   name: 'reservation-fields',
+  dependencies: [AdornExample],
   template: `<h1>Reservation</h1>
   <form id="reservation" class="d-grid gap-3" data-bs-validate submit.trigger="false">
     <bs-input label="Guest" name="guest" text="Use the name on the booking." required
@@ -31,6 +34,7 @@ import Aurelia, { customElement } from 'aurelia';
     <output>\${time}</output>
     <button type="submit" class="btn-solid theme-primary">Continue</button>
   </form>
+  <adorn-example class="d-block mt-4"></adorn-example>
   <h2 class="mt-4">Imported booking</h2>
   <p>The saved slot is the number 0. The available slot codes are strings.</p>
   <button type="button" class="btn-outline theme-secondary" click.trigger="visible = !visible">Toggle details</button>

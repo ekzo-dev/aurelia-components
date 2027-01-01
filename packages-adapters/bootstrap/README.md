@@ -35,6 +35,47 @@ Mount with `<name-entry></name-entry>`. Use a browser ESM bundler and
 standard decorators. With Vite 7 set `esbuild.target` to `'es2022'` for
 development; in TypeScript use ES2022, ESNext modules and bundler resolution.
 
+## Add an icon, unit or action
+
+Use `bs-input` for a plain field. Use `bs-adorned-input` for the same
+binding and validation with content at either end of the native input.
+With `BootstrapConfiguration`, a search field can use the built-in sprite:
+
+```html
+<bs-adorned-input type="search" aria-label="Search rooms" value.bind="query">
+  <bs-icon au-slot="start" class="form-adorn-icon" name="search" aria-hidden="true"></bs-icon>
+</bs-adorned-input>
+```
+
+For the smaller setup above, import `BsAdornedInput` from
+`@ekzo-dev/bootstrap/fields` and add it to the component's `dependencies`.
+Use your own SVG inside `<span au-slot="start" class="form-adorn-icon" aria-hidden="true">`
+or use text. The fields entry point doesn't load an icon set.
+
+```html
+<bs-adorned-input type="number" label="Distance (km)" min="0" value.bind="distance">
+  <span au-slot="end" class="form-adorn-text" aria-hidden="true">km</span>
+</bs-adorned-input>
+```
+
+- Prefer `label`. Both inputs forward `aria-label` to the native control
+  when there's no visible label. Put a meaningful unit in the label or
+  help text, not just in a decorative suffix.
+- `start` and `end` follow writing direction. Use `if.bind` on projected
+  content to change it without replacing the input. A button belongs to
+  the caller: give it `type="button"`, a name, its own `click.trigger`
+  and, when needed, `disabled.bind`. Bootstrap's `btn-icon` fits at the end.
+  Disabling the input alone doesn't disable a separate button.
+- Supported types: `text` (default), `search`, `email`, `tel`, `url`,
+  `password` and `number`. Other types are rejected; keep file, color,
+  range and date controls on `bs-input`. This isn't a select or textarea.
+  `bs-size` sizes the shell; `size` still belongs to the native input.
+  With `floating-label`, the label stays raised so it clears the adornment.
+
+Try **Compare rooms** on the standalone fields page. Press F2 in the first
+search to change only its icon color. The button inside the second field
+swaps the edits; only **Compare** submits.
+
 ## Registration
 
 - Import `BootstrapConfiguration` from `@ekzo-dev/bootstrap` for the full
