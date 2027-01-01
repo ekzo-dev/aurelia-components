@@ -7,6 +7,11 @@
     display: block;
   }
 
+  /* The alpha.2 drawer script reads the unprefixed inline flag. */
+  bs-offcanvas > dialog[class*=':drawer'] {
+    --drawer-inline: var(--bs-drawer-inline);
+  }
+
   /* In alpha.2 the grow variant follows spinner-sm and resets its dimensions. */
   bs-spinner.spinner-grow.spinner-sm {
     --bs-spinner-width: 0.75em;

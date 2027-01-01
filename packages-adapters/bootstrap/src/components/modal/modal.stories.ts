@@ -8,17 +8,15 @@ const meta = {
   component: BsModal,
   render: () => ({
     template: `<div>
-    <button bs-button click.trigger="modal.toggle()">Open modal</button>
-    <bs-modal view-model.ref="modal"
+    <button type="button" bs-button click.trigger="modal.show()">Open modal</button>
+    <bs-modal component.ref="modal"
       title.bind="title"
       animation.bind="animation"
-      centered.bind="centered"
       scrollable.bind="scrollable"
       size.bind="size"
       fullscreen.bind="fullscreen"
       backdrop.bind="backdrop"
       keyboard.bind="keyboard"
-      focus.bind="focus"
     >
       Modal body
     </bs-modal>
@@ -32,7 +30,6 @@ const meta = {
   argTypes: {
     title: { control: 'text' },
     animation: { control: 'boolean' },
-    centered: { control: 'boolean' },
     scrollable: { control: 'boolean' },
     size: {
       control: 'select',
@@ -47,7 +44,6 @@ const meta = {
       options: [true, false, 'static'],
     },
     keyboard: { control: 'boolean' },
-    focus: { control: 'boolean' },
   },
 };
 
@@ -57,12 +53,10 @@ export const Overview = {
   args: {
     title: 'Modal title',
     animation: true,
-    centered: false,
     scrollable: false,
     size: undefined,
     fullscreen: undefined,
     backdrop: true,
     keyboard: true,
-    focus: true,
   },
 };

@@ -5,14 +5,70 @@ import Collapse from 'bootstrap/js/dist/collapse.js';
 
 import { createFixture, setPlatform } from '@aurelia/testing';
 
+import { BsButton } from '../src/components/button';
 import { BsCollapse } from '../src/components/collapse';
+import { BsModal } from '../src/components/modal';
 import { BsNavLink } from '../src/components/nav';
 import { BsNavbar, BsNavbarToggler } from '../src/components/navbar';
+import { BsOffcanvas } from '../src/components/offcanvas';
 
 setPlatform(BrowserPlatform.getOrCreate(window));
 
 const ariaDisabled = 'aria-disabled';
 const ariaExpanded = 'aria-expanded';
+
+it('does not recreate plugins or event listeners after detaching starts', async () => {
+  let finish!: () => void;
+  const stopped = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const fixture = createFixture(
+    '<div bs-collapse="horizontal: true"></div><a href="#next" bs-button>Next</a><bs-modal component.ref="modal"></bs-modal>',
+    { detaching: () => stopped, modal: undefined as BsModal | undefined },
+    [BsCollapse, BsButton, BsModal]
+  );
+
+  await fixture.started;
+  const panel = fixture.appHost.querySelector('div');
+
+  const link = fixture.appHost.querySelector('a');
+
+  if (!panel || !link) throw new Error('Missing disclosure or action');
+  const vm = CustomAttribute.for<BsCollapse>(panel, 'bs-collapse')?.viewModel;
+  const button = CustomAttribute.for<BsButton>(link, 'bs-button')?.viewModel;
+  const { modal } = fixture.component;
+
+  if (!vm || !button || !modal) throw new Error('Missing component');
+  const show = jest.fn((e: Event) => e.preventDefault());
+
+  fixture.appHost.addEventListener('show.bs.dialog', show);
+  const stopping = fixture.stop();
+
+  try {
+    vm.collapsed = false;
+    vm.horizontal = false;
+    vm.parent = fixture.appHost;
+    expect(panel.matches('.collapse.collapse-horizontal:not(.show)')).toBe(true);
+    button.disabled = true;
+    button.toggleState = true;
+    expect(link.hasAttribute(ariaDisabled)).toBe(false);
+    expect(link.hasAttribute('data-bs-toggle')).toBe(false);
+    expect(Collapse.getInstance(panel)).toBeNull();
+    await modal.show();
+    expect(show).not.toHaveBeenCalled();
+  } finally {
+    finish();
+    await stopping;
+  }
+
+  expect(panel.matches('.collapse, .collapse-horizontal, .show')).toBe(false);
+  await fixture.au.start();
+  expect(panel.classList.contains('show')).toBe(true);
+  expect(panel.classList.contains('collapse-horizontal')).toBe(false);
+  expect(link.getAttribute(ariaDisabled)).toBe('true');
+  expect(link.getAttribute('data-bs-toggle')).toBe('button');
+  await fixture.stop(true);
+});
 
 it.each([true, false])('keeps disabled actions guarded during navbar exit (closed: %s)', async (closed) => {
   let release!: () => void;
@@ -139,3 +195,25 @@ it.each([true, false])(
     }
   }
 );
+
+it.each([false, true])('keeps the dialog bindables separate (drawer first: %s)', async (drawerFirst) => {
+  const modal = '<bs-modal component.ref="modal" size="xl" scrollable keyboard.bind="false"></bs-modal>';
+  const drawer = '<bs-offcanvas component.ref="drawer" placement="end" scroll></bs-offcanvas>';
+  const fixture = createFixture(
+    drawerFirst ? drawer + modal : modal + drawer,
+    class {
+      modal!: BsModal;
+      drawer!: BsOffcanvas;
+    },
+    [BsModal, BsOffcanvas]
+  );
+
+  await fixture.started;
+
+  try {
+    expect(fixture.component.modal).toMatchObject({ keyboard: false, size: 'xl', scrollable: true });
+    expect(fixture.component.drawer).toMatchObject({ keyboard: true, placement: 'end', scroll: true });
+  } finally {
+    await fixture.stop(true);
+  }
+});

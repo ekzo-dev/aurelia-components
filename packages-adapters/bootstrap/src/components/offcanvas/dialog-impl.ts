@@ -2,37 +2,20 @@ import type { Breakpoint } from '../../types';
 
 import { createDialogConfiguration, IDialogController, IDialogDom, IDialogDomRenderer } from '@aurelia/dialog';
 import { noop } from 'aurelia';
-import Drawer from 'bootstrap/js/dist/drawer.js';
 
-import { renderDialog } from '../dialog-dom';
+import { DialogDom, type DialogOptions } from '../dialog-dom';
 
-import { drawerClasses, OffcanvasPlacement } from './offcanvas';
+import { createDrawer, drawerClasses, OffcanvasPlacement } from './offcanvas';
 
-export type DialogOptionsBootstrapOffcanvas = {
-  /**
-   * Title of the offcanvas
-   */
-  title?: string;
-  closeLabel?: string;
-
+export type DialogOptionsBootstrapOffcanvas = DialogOptions & {
   /**
    * Allow body scrolling while the offcanvas is open
    */
   scroll?: boolean;
 
   /**
-   * Apply a backdrop on the body while offcanvas is open.
-   * Alternatively, specify static for a backdrop which doesn’t close the offcanvas when clicked
-   */
-  backdrop?: boolean;
-
-  /**
-   * Closes the offcanvas when an escape key is pressed
-   */
-  keyboard?: boolean;
-
-  /**
-   * Responsive breakpoint for the offcanvas
+   * @deprecated Ignored. DialogService always opens an overlay.
+   * Use a responsive bs-offcanvas element for inline content.
    */
   responsive?: Breakpoint;
 
@@ -44,20 +27,13 @@ export type DialogOptionsBootstrapOffcanvas = {
 
 export class DialogRendererBootstrapOffcanvas implements IDialogDomRenderer<DialogOptionsBootstrapOffcanvas> {
   render(host: HTMLElement, requestor: IDialogController, options: DialogOptionsBootstrapOffcanvas = {}): IDialogDom {
-    return renderDialog(
-      host,
-      requestor,
-      'drawer',
-      drawerClasses(options),
-      options.title,
-      options.closeLabel ?? 'Close',
-      (root) =>
-        new Drawer(root, {
-          backdrop: options.backdrop ?? true,
-          keyboard: options.keyboard ?? true,
-          scroll: options.scroll ?? false,
-        })
-    );
+    return new DialogDom(host, requestor, options, {
+      kind: 'drawer',
+      // Bootstrap won't open an inline drawer. A service dialog must remain
+      // dismissible at every width, including after a resize.
+      classes: drawerClasses({ placement: options.placement }),
+      create: (root) => createDrawer(root, options),
+    });
   }
 }
 

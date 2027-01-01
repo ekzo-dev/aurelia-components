@@ -1,108 +1,181 @@
 import type { IDialogController, IDialogDom } from '@aurelia/dialog';
 
-import { uniqueId } from '../utils';
+import { coerceBoolean } from '@ekzo-dev/toolkit';
+import { bindable, ICustomElementViewModel } from 'aurelia';
+
+import { coerceBooleanOrString, isControllerActive, uniqueId } from '../utils';
+
+export interface DialogOptions {
+  title?: string;
+  closeLabel?: string;
+  /** Use 'static' to keep the dialog open on a backdrop press. */
+  backdrop?: boolean | 'static';
+  /** Allow Escape to request dismissal. */
+  keyboard?: boolean;
+}
+
+interface DialogInstance {
+  show(): Promise<void>;
+  hide(): Promise<void>;
+  dispose(): void;
+}
+
+/** Standalone elements own a reusable native dialog, not a DialogService result. */
+export abstract class DialogElement implements ICustomElementViewModel, DialogOptions {
+  @bindable() title?: string;
+  @bindable() closeLabel = 'Close';
+  @bindable(coerceBooleanOrString('static')) backdrop: boolean | 'static' = true;
+  @bindable(coerceBoolean) keyboard = true;
+
+  readonly titleId = uniqueId();
+  private _root!: HTMLDialogElement;
+  private _instance?: DialogInstance;
+
+  protected abstract _create(root: HTMLDialogElement): DialogInstance;
+
+  show(): Promise<void> {
+    if (!isControllerActive(this) || !this._root?.isConnected || this._root.open) return Promise.resolve();
+
+    // Bootstrap reads interaction options at construction. Sample the latest
+    // bindings on each opening, never replace a plugin while it owns focus.
+    this._instance?.dispose();
+    this._instance = this._create(this._root);
+
+    return this._instance.show();
+  }
+
+  hide(): Promise<void> {
+    return this._instance?.hide() ?? Promise.resolve();
+  }
+
+  toggle(): Promise<void> {
+    return this._root?.open ? this.hide() : this.show();
+  }
+
+  detaching(): void {
+    this._instance?.dispose();
+    this._instance = undefined;
+  }
+}
+
+interface DialogView {
+  kind: 'dialog' | 'drawer';
+  classes: string;
+  create(root: HTMLDialogElement): DialogInstance;
+}
 
 /**
  * Aurelia owns the result and may refuse a dismissal asynchronously. Bootstrap
  * owns the native dialog, focus, scroll lock and transition. No second showModal.
  */
-export function renderDialog(
-  host: HTMLElement,
-  controller: IDialogController,
-  kind: 'dialog' | 'drawer',
-  classes: string,
-  title: string | undefined,
-  closeLabel: string,
-  create: (root: HTMLDialogElement) => { show(): Promise<void>; hide(): Promise<void>; dispose(): void }
-): IDialogDom {
-  const doc = host.ownerDocument;
-  const root = doc.createElement('dialog');
+export class DialogDom implements IDialogDom, EventListenerObject {
+  readonly contentHost: HTMLElement;
+  readonly #root: HTMLDialogElement;
+  readonly #close: HTMLButtonElement;
+  readonly #hideEvent: string;
+  #phase: 'ready' | 'cancelling' | 'closing' | 'disposed' = 'ready';
+  #instance?: DialogInstance;
 
-  root.className = classes;
-  const header = root.appendChild(doc.createElement('div'));
+  constructor(
+    host: HTMLElement,
+    private readonly _controller: IDialogController,
+    { title, closeLabel }: DialogOptions,
+    private readonly _view: DialogView
+  ) {
+    const doc = host.ownerDocument;
+    const { kind, classes } = _view;
+    const root = doc.createElement('dialog');
+    const header = root.appendChild(doc.createElement('div'));
 
-  header.className = kind + '-header';
+    this.#root = root;
+    root.className = classes;
+    header.className = kind + '-header';
+    this.#hideEvent = 'hide.bs.' + kind;
 
-  if (title) {
-    const heading = header.appendChild(doc.createElement('h2'));
+    if (title) {
+      const heading = header.appendChild(doc.createElement('h2'));
 
-    heading.className = kind + '-title';
-    heading.textContent = title;
-    heading.id = uniqueId();
-    root.setAttribute('aria-labelledby', heading.id);
+      heading.className = kind + '-title';
+      heading.textContent = title;
+      heading.id = uniqueId();
+      root.setAttribute('aria-labelledby', heading.id);
+    }
+
+    this.#close = header.appendChild(doc.createElement('button'));
+    this.#close.type = 'button';
+    this.#close.className = 'btn-close';
+    this.#close.setAttribute('aria-label', closeLabel ?? 'Close');
+    this.contentHost = root.appendChild(doc.createElement('div'));
+    this.contentHost.className = kind + '-body';
+    host.appendChild(root);
   }
 
-  const close = header.appendChild(doc.createElement('button'));
+  async show(): Promise<void> {
+    if (this.#phase !== 'ready') return;
 
-  close.type = 'button';
-  close.className = 'btn-close';
-  close.setAttribute('aria-label', closeLabel);
-  const contentHost = root.appendChild(doc.createElement('div'));
+    try {
+      // RC renders before canActivate. A rejected activation needs only
+      // the content host, not a live plugin or a cancellation listener.
+      this.#instance ??= this._view.create(this.#root);
+      this.#root.addEventListener(this.#hideEvent, this);
+      this.#close.addEventListener('click', this);
+      await this.#instance.show();
 
-  contentHost.className = kind + '-body';
-  host.appendChild(root);
-
-  let approved = false;
-  let disposed = false;
-  let pending = false;
-  const instance = create(root);
-  const hideEvent = 'hide.bs.' + kind;
-
-  function cancel(): void {
-    if (pending || approved || disposed) return;
-    pending = true;
-    // Leave the cancellable hide event before a synchronous controller can
-    // authorize a second hide. A veto leaves the same dialog fully interactive.
-    void Promise.resolve().then(async () => {
-      try {
-        if (!disposed && !approved) await controller.cancel();
-      } catch (error) {
-        if (!(error as { wasCancelled?: boolean })?.wasCancelled) throw error;
-      } finally {
-        pending = false;
-      }
-    });
+      if (!this.#root.open && this.#phase === 'ready') throw new Error('Dialog could not open');
+    } catch (error) {
+      this.dispose();
+      throw error;
+    }
   }
 
-  function beforeHide(event: Event): void {
-    if (event.target !== root || approved || event.defaultPrevented) return;
-    event.preventDefault();
-    cancel();
+  async hide(): Promise<void> {
+    if (this.#phase === 'disposed') return;
+    this.#phase = 'closing';
+    await this.#instance?.hide();
+
+    if (this.#phase === 'closing' && this.#root.open) {
+      this.#phase = 'ready';
+      throw new Error('Bootstrap hide was prevented after dialog deactivation');
+    }
   }
 
-  function dispose(): void {
-    if (disposed) return;
-    disposed = true;
-    close.removeEventListener('click', cancel);
-    root.removeEventListener(hideEvent, beforeHide);
-    instance.dispose();
-    root.remove();
+  handleEvent(event: Event): void {
+    if (this.#phase === 'closing' || this.#phase === 'disposed' || event.defaultPrevented) return;
+
+    if (event.type === this.#hideEvent) {
+      if (event.target !== this.#root) return;
+      event.preventDefault();
+    }
+
+    if (this.#phase === 'ready') {
+      this.#phase = 'cancelling';
+      // Leave the cancellable Bootstrap event before a synchronous
+      // controller can authorize a second hide.
+      void Promise.resolve().then(() => this.#requestCancel());
+    }
   }
 
-  root.addEventListener(hideEvent, beforeHide);
-  close.addEventListener('click', cancel);
+  dispose(): void {
+    if (this.#phase === 'disposed') return;
+    this.#phase = 'disposed';
+    this.#close.removeEventListener('click', this);
+    this.#root.removeEventListener(this.#hideEvent, this);
+    this.#instance?.dispose();
+    this.#instance = undefined;
+    this.#root.remove();
+  }
 
-  return {
-    contentHost,
-    async show() {
-      try {
-        await instance.show();
-        if (!root.open && !approved && !disposed) throw new Error('Dialog could not open');
-      } catch (error) {
-        dispose();
-        throw error;
-      }
-    },
-    async hide() {
-      if (disposed) return;
-      approved = true;
-      await instance.hide();
+  async #requestCancel(): Promise<void> {
+    if (this.#phase !== 'cancelling') return;
 
-      if (root.open && !disposed) {
-        approved = false;
-        throw new Error('Bootstrap hide was prevented after dialog deactivation');
-      }
-    },
-    dispose,
-  };
+    try {
+      await this._controller.cancel();
+    } catch (error) {
+      if (!(error as { wasCancelled?: boolean })?.wasCancelled) throw error;
+    } finally {
+      // A veto leaves the same dialog interactive. An approved dismissal
+      // has already advanced to hide or dispose.
+      if (this.#phase === 'cancelling') this.#phase = 'ready';
+    }
+  }
 }

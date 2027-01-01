@@ -35,7 +35,8 @@ import Aurelia, { customElement } from 'aurelia';
         <button type="button" bs-dropdown-item click.trigger="drawer.show()">Summary</button>
       </bs-dropdown-menu>
     </div>
-    <bs-offcanvas component.ref="drawer" placement="end" title="Summary">
+    <bs-offcanvas component.ref="drawer" placement="end">
+      <span au-slot="title">Summary</span>
       Size: \${size}, projector: \${projector}
     </bs-offcanvas>`,
 })
