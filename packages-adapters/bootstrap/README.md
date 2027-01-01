@@ -44,6 +44,8 @@ development; in TypeScript use ES2022, ESNext modules and bundler resolution.
   you need. Use `/fields` for form fields, `/menu` for dropdowns and close
   buttons, and `/dialog` for modal and drawer resources and configurations.
   `registerComponents: false` skips registration but still loads the root module.
+- Each `customize` call returns a new configuration. Later calls override only
+  the options you pass. Register the resulting configuration once per app.
 - Import the Bootstrap stylesheet once per document, then the adapter stylesheet.
   Don't also import `bootstrap.bundle.js` or initialize another plugin on the same element.
 
@@ -95,6 +97,21 @@ This is inline navigation; use a drawer for a modal overlay.
 - `bs-button` maps its variants to appearance and theme classes. Give buttons
   in an input group the `input-group-btn` class to keep the focus outline visible.
   Use native buttons for actions that must be disabled.
+- `bs-input`, `bs-select` and `bs-textarea` put `form-field` on their hosts.
+  Bootstrap supplies the grid and gap. Remove extra label margins or display
+  overrides that defeat that layout. For required markers, target the direct
+  field label rather than every label inside a compound field.
+- `bs-select` uses Aurelia's native select binding. Supply the complete set of
+  choices when binding multiple values: the native binding can drop values
+  that have no matching option. For typed keys, submit the bound model;
+  browser `FormData` can contain the displayed label instead.
+- A toast keeps its timing settings until dismissed. Changes to `autohide`
+  and `delay` apply when the next notification opens.
+- Use `<button type="button" bs-dropdown-item>` for commands and anchors with
+  `href` for links. Pagination items render their own buttons; project text or
+  an icon, not another button or link. Set `label` for icon-only actions.
+- Accordion toggles are `button.accordion-header` inside a heading. Update
+  drag handles and selectors that assumed `h2.accordion-header`.
 - `bs-dropdown-menu` locates a sibling `bs-dropdown-toggle` or accepts
   `trigger.bind`. [Menu events](https://getbootstrap.com/docs/6.0/components/menu/)
   bubble from the trigger, e.g. `shown.bs.menu`. Use `placement`, `strategy`,
@@ -103,11 +120,16 @@ This is inline navigation; use a drawer for a modal overlay.
 - Dialogs and drawers use `dialog.dialog` and `dialog.drawer` with
   `.dialog-body` and `.drawer-body`. Listen for v6 dialog/drawer events.
   Native modals manage focus and centering. Use `animation.bind="false"`
-  for instant transitions.
+  for instant transitions. DialogService drawers stay overlays regardless of
+  screen width. Use `<bs-offcanvas responsive="md">` for content that becomes inline.
 - For interaction-based feedback use `data-bs-validate` instead of
   `.was-validated`. `checkValidity()` alone doesn't force `:user-invalid`.
   Use `valid` for explicit presentation and `setCustomValidity(message)`
   for native submission blocking. Clear with an empty string.
+  When an input or textarea loses focus during a pointer press, a validation
+  message can move the intended target. The field keeps its height through
+  that press. The browser still decides whether to click and the form still
+  decides whether to submit.
 - Carousel touch handling belongs to Bootstrap. Use `rootMargin` for
   scrollspy instead of the old `offset` and `method` settings.
 - A responsive horizontal list group needs an enclosing query container
