@@ -26,22 +26,24 @@ const defaultOptions: IBootstrapOptions = {
   registerComponents: true,
 };
 
-export const IBootstrapOptions = DI.createInterface<IBootstrapOptions>('IBootstrapOptions');
+export const IBootstrapOptions: ReturnType<typeof DI.createInterface<IBootstrapOptions>> =
+  DI.createInterface<IBootstrapOptions>('IBootstrapOptions');
 
-export function createConfiguration(opts: Partial<IBootstrapOptions>, resources: any[]) {
+export interface Configuration {
+  register(container: IContainer): void;
+  customize(options: Partial<IBootstrapOptions>): Configuration;
+}
+
+export function createConfiguration(options: Partial<IBootstrapOptions>, resources: readonly unknown[]): Configuration {
   return {
     register(container: IContainer): void {
-      const finalOptions = { ...defaultOptions, ...opts };
+      const settings = { ...defaultOptions, ...options };
 
-      container.register(Registration.instance(IBootstrapOptions, finalOptions));
-
-      // Register other plugin resources
-      if (finalOptions.registerComponents) {
-        container.register(resources);
-      }
+      container.register(Registration.instance(IBootstrapOptions, settings));
+      if (settings.registerComponents) container.register(...resources);
     },
-    customize(options: Partial<IBootstrapOptions>) {
-      return createConfiguration(options, resources);
+    customize(overrides: Partial<IBootstrapOptions>) {
+      return createConfiguration({ ...options, ...overrides }, resources);
     },
   };
 }
