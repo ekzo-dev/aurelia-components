@@ -10,6 +10,10 @@ import { BsPlaceholder } from '../src/components/placeholder';
 import { BsProgress } from '../src/components/progress';
 import { BsTable } from '../src/content/table';
 import { BootstrapOptions } from '../src/fields';
+import { BsIcon } from '../src/icon';
+
+// In the browser build Vite supplies a URL, not the sprite's XML.
+jest.mock('bootstrap-icons/bootstrap-icons.svg', () => '/assets/default.svg');
 
 setPlatform(BrowserPlatform.getOrCreate(window));
 
@@ -25,11 +29,12 @@ function find(root: Element, selector: string): HTMLElement {
 
 async function mount(template: string, model: object) {
   const fixture = createFixture(template, model, [
-    BootstrapOptions,
+    BootstrapOptions.customize({ iconsSpritePath: '/images/icons.svg' }),
     BsAccordion,
     BsAccordionItem,
     BsBreadcrumb,
     BsBreadcrumbItem,
+    BsIcon,
     BsListGroup,
     BsListGroupItem,
     BsPlaceholder,
@@ -46,6 +51,25 @@ async function mount(template: string, model: object) {
 
 afterEach(async () => {
   await Promise.all(fixtures.splice(0).map((fixture) => fixture.stop(true)));
+});
+
+it('keeps the namespaced sprite reference when an icon changes or returns from cache', async () => {
+  const model = { name: 'x', visible: true };
+  const root = await mount('<bs-icon if.bind="visible" name.bind="name"></bs-icon>', model);
+  const xlink = 'http://www.w3.org/1999/xlink';
+  const use = find(root, 'use');
+
+  expect(use.getAttribute('xlink:href')).toBe('/images/icons.svg#x');
+  model.name = 'list';
+  await tasksSettled();
+  expect(use.getAttributeNS(xlink, 'href')).toBe('/images/icons.svg#list');
+  model.visible = false;
+  await tasksSettled();
+  expect(root.querySelector('use')).toBeNull();
+  model.name = 'check';
+  model.visible = true;
+  await tasksSettled();
+  expect(find(root, 'use').getAttributeNS(xlink, 'href')).toBe('/images/icons.svg#check');
 });
 
 it('keeps expanded items when leaving always-open mode until another item opens', async () => {
