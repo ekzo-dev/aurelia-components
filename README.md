@@ -17,6 +17,12 @@ Type in **First room**, select part of the text and press **F2**. Only the first
 keep typing to replace the selection. You can also use **Accent first icon**.
 Change **Available width** in Controls to check the same draft at a different width.
 
+Open **Bootstrap → Components → Stepper → Room Booking** for a [native Aurelia example](packages-adapters/bootstrap/src/components/stepper/stepper.stories.ts).
+Enter a room name, then try five microphones. Correct the number to two and continue.
+Go back and clear **Include microphones** to take the shorter path. Try 320px and 640px in Controls.
+Bootstrap styles the progress list; the form owns validation, navigation and focus.
+**Legacy → BS stepper** shows the old adapter, not a dependency of this example.
+
 #### Versioning policy
 
 Adapter packages must have the same major and minor versions as wrapped package.

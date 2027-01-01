@@ -1,7 +1,8 @@
 import { BsStepper, BsStepperStep } from '.';
 
 const meta = {
-  title: 'BS stepper / Bootstrap stepper',
+  title: 'Legacy / BS stepper',
+  id: 'bs-stepper-bootstrap-stepper',
   component: BsStepper,
   render: () => ({
     components: [BsStepperStep],
