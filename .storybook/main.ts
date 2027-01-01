@@ -22,13 +22,17 @@ const config: StorybookConfig & { viteFinal?: (config: InlineConfig) => InlineCo
     builder: '@storybook/builder-vite',
   },
   viteFinal: (viteConfig: InlineConfig) => {
-    // Ensure problematic Aurelia deps are excluded from pre-bundling.
-    viteConfig.optimizeDeps = viteConfig.optimizeDeps ?? {};
-    viteConfig.optimizeDeps.exclude = Array.from(
-      new Set([...(viteConfig.optimizeDeps.exclude ?? []), '@aurelia/runtime-html'])
-    );
+    // The renderer preset excludes runtime-html alone. In Aurelia RC.0 that
+    // splits the DI kernel: the template compiler loses the active container.
+    const { optimizeDeps } = viteConfig;
+
+    if (optimizeDeps?.exclude) {
+      optimizeDeps.exclude = optimizeDeps.exclude.filter((dep) => dep !== '@aurelia/runtime-html');
+    }
 
     return mergeConfig(viteConfig, {
+      // Lower standard decorators in example source, as in the standalone app.
+      esbuild: { target: 'es2022' },
       define: {
         'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'development'),
       },
